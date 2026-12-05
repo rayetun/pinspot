@@ -2,19 +2,27 @@ name: Update WordPress.org assets
 
 # Listing assets — screenshots, banner, icon and the Live Preview blueprint —
 # live in SVN `assets/`, beside `trunk/`, and are not part of the plugin zip.
-# Until now they only reached WordPress.org on a tagged release, which meant a
-# screenshot fix or a blueprint tweak needed a version bump it did not deserve.
+# Without this workflow they only reached WordPress.org on a tagged release, so
+# a screenshot fix needed a version bump it did not deserve.
 #
-# This is assets-only: no build, no version bump, no `trunk/` write, so it
-# cannot collide with deploy.yml over SVN.
+# ⚠️ Two things about 10up/action-wordpress-plugin-asset-update that its name
+# does not suggest, both confirmed by reading its deploy.sh:
+#
+#  1. WITHOUT `IGNORE_OTHER_FILES: true` it rsyncs the WHOLE repository into
+#     `trunk/` with --delete. That is a full trunk deploy, not an asset sync,
+#     and it would publish unreleased code. It is set below, and must stay set.
+#  2. Even WITH that flag it still copies `readme.txt` into `trunk/`. Trunk's
+#     readme is what WordPress.org reads for the listing and for `Stable tag`,
+#     so running this while the repo's Stable tag points at a version that has
+#     not been tagged yet would break downloads and updates for every user.
+#     The guard step below refuses to run in that state.
 on:
   push:
     branches:
       - main
     paths:
+      # Deliberately NOT readme.txt — see note 2 above.
       - '.wordpress-org/**'
-      - 'readme.txt'
-  # Useful after the directory's indexing delay, or to re-push unchanged assets.
   workflow_dispatch:
 
 jobs:
@@ -23,6 +31,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Refuse to run if Stable tag is not released yet
+        run: |
+          STABLE="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -1 | tr -d '\r')"
+          if [ -z "$STABLE" ]; then
+            echo "::error::No Stable tag found in readme.txt"
+            exit 1
+          fi
+          echo "readme Stable tag: $STABLE"
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/pinspot/tags/$STABLE/")"
+          if [ "$CODE" != "200" ]; then
+            echo "::error::Stable tag $STABLE is not on SVN (HTTP $CODE)."
+            echo "::error::This action overwrites trunk/readme.txt, and a Stable tag with no matching tag breaks updates."
+            echo "::error::Publish the $STABLE release first, then re-run this workflow."
+            exit 1
+          fi
+          echo "tags/$STABLE is live — safe to sync assets."
 
       # Nested subdirectories (assets/blueprints/blueprint.json) DO sync, even
       # though the action's README never says so.
@@ -33,3 +58,5 @@ jobs:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: pinspot
           ASSETS_DIR: .wordpress-org
+          # Without this the action is a full trunk deploy. See note 1 above.
+          IGNORE_OTHER_FILES: true
