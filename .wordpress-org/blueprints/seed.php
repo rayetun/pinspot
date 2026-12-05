@@ -78,6 +78,27 @@ $pinspot_wide = static function ( $inner ) {
 };
 
 /**
+ * Return pattern markup with the accessible list switched off.
+ *
+ * The list is a real feature and one block on this page keeps it, with a line
+ * of copy saying what it is. Three of them in a row only makes the page long,
+ * and a visitor gives up scrolling before reaching the next image. Done by
+ * parsing the block rather than by patching its JSON, so it cannot go stale.
+ *
+ * @param string $markup Block markup.
+ * @return string
+ */
+$pinspot_no_list = static function ( $markup ) {
+	$blocks = parse_blocks( $markup );
+	foreach ( $blocks as $pinspot_i => $pinspot_block ) {
+		if ( 'pinspot/image-hotspots' === $pinspot_block['blockName'] ) {
+			$blocks[ $pinspot_i ]['attrs']['showList'] = false;
+		}
+	}
+	return serialize_blocks( $blocks );
+};
+
+/**
  * A row of buttons.
  *
  * @param array $links Array of array( label, href, bool $outline ).
@@ -262,14 +283,14 @@ if ( '' !== $pinspot_floor ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Several images in one block', 'pinspot' ),
 		__( 'Use the Ground floor / First floor control to switch image. Each floor keeps its own pins, the category chips work across both, and the guided tour below walks the whole building.', 'pinspot' )
-	) . $pinspot_wide( $pinspot_floor );
+	) . $pinspot_wide( $pinspot_no_list( $pinspot_floor ) );
 }
 
 $pinspot_shop = $pinspot_pattern( 'shop-the-look' );
 if ( '' !== $pinspot_shop ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Shop the look', 'pinspot' ),
-		__( 'A pin on every item, each opening a tooltip with a short line and a button. Filter by Seating, Lighting or Decor.', 'pinspot' )
+		__( 'A pin on every item, each opening a tooltip with a short line and a button. Filter by Seating, Lighting or Decor. The text list underneath is the optional text alternative for screen readers and search engines — you can switch it on for any block.', 'pinspot' )
 	) . $pinspot_wide( $pinspot_shop );
 }
 
@@ -278,7 +299,7 @@ if ( '' !== $pinspot_ba ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Before and after', 'pinspot' ),
 		__( 'The same two-image trick used as a comparison. Each version carries its own annotations.', 'pinspot' )
-	) . $pinspot_wide( $pinspot_ba );
+	) . $pinspot_wide( $pinspot_no_list( $pinspot_ba ) );
 }
 
 // Links to the rest, so nothing is stranded if the theme shows no menu.
