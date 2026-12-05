@@ -15,6 +15,9 @@
  *   pattern" button in the dashboard would give them.
  * - Every image already ships inside the plugin (patterns/images/*.svg), so the
  *   seed makes no network calls and generates nothing.
+ * - The block is the point, so each pattern is wrapped in a full-width group with
+ *   its own content width. The surrounding prose keeps the theme's narrower
+ *   measure, which gives the page a text column and a wide image.
  * - Guarded and idempotent throughout: a fatal here breaks the whole preview.
  *
  * @package Pinspot
@@ -34,6 +37,9 @@ if ( ! class_exists( 'Pinspot_Plugin' ) || ! class_exists( 'WP_Block_Patterns_Re
 }
 
 $pinspot_registry = WP_Block_Patterns_Registry::get_instance();
+
+/** PinSpot's own pale tint, from the plugin banner. Used sparingly. */
+const PINSPOT_PREVIEW_TINT = '#f2f4ff';
 
 /**
  * The block markup of one registered PinSpot pattern.
@@ -56,17 +62,56 @@ $pinspot_intro = static function ( $heading, $line ) {
 		. '<!-- wp:paragraph --><p>' . esc_html( $line ) . '</p><!-- /wp:paragraph -->';
 };
 
-$pinspot_spacer = '<!-- wp:spacer {"height":"56px"} --><div style="height:56px" aria-hidden="true" class="wp-block-spacer"></div><!-- /wp:spacer -->';
+/**
+ * Put a block at full width with its own, wider content column.
+ *
+ * The theme's measure suits prose and makes the images small, which is the wrong
+ * way round for a plugin whose whole subject is a large interactive image.
+ *
+ * @param string $inner Block markup to wrap.
+ * @return string
+ */
+$pinspot_wide = static function ( $inner ) {
+	return '<!-- wp:group {"align":"full","layout":{"type":"constrained","contentSize":"1080px"}} -->'
+		. '<div class="wp-block-group alignfull">' . $inner . '</div>'
+		. '<!-- /wp:group -->';
+};
+
+/**
+ * A row of buttons.
+ *
+ * @param array $links Array of array( label, href, bool $outline ).
+ * @return string
+ */
+$pinspot_buttons = static function ( array $links ) {
+	$out = '';
+	foreach ( $links as $link ) {
+		list( $pinspot_label, $pinspot_href, $pinspot_outline ) = $link;
+		$class = $pinspot_outline ? ' is-style-outline' : '';
+		$out  .= '<!-- wp:button' . ( $pinspot_outline ? ' {"className":"is-style-outline"}' : '' ) . ' -->'
+			. '<div class="wp-block-button' . $class . '">'
+			. '<a class="wp-block-button__link wp-element-button" href="' . esc_url( $pinspot_href ) . '">'
+			. esc_html( $pinspot_label ) . '</a></div><!-- /wp:button -->';
+	}
+	return '<!-- wp:buttons {"layout":{"type":"flex","flexWrap":"wrap"}} -->'
+		. '<div class="wp-block-buttons">' . $out . '</div><!-- /wp:buttons -->';
+};
+
+$pinspot_spacer = '<!-- wp:spacer {"height":"64px"} --><div style="height:64px" aria-hidden="true" class="wp-block-spacer"></div><!-- /wp:spacer -->';
 
 /**
  * Create (or reuse) a published page.
  *
+ * Note the wp_slash(): wp_insert_post() unslashes post_content, which would eat the
+ * backslashes in the pattern JSON's \uXXXX escapes and break the block's attributes.
+ *
  * @param string $slug    Page slug.
  * @param string $title   Page title.
  * @param string $content Block markup.
+ * @param int    $order   Menu order, which is what the header's page list sorts on.
  * @return int Post id, or 0 on failure.
  */
-$pinspot_page = static function ( $slug, $title, $content ) {
+$pinspot_page = static function ( $slug, $title, $content, $order = 0 ) {
 	$existing = get_page_by_path( $slug, OBJECT, 'page' );
 	if ( $existing ) {
 		return (int) $existing->ID;
@@ -77,11 +122,73 @@ $pinspot_page = static function ( $slug, $title, $content ) {
 			'post_status'  => 'publish',
 			'post_title'   => $title,
 			'post_name'    => $slug,
-			'post_content' => $content,
+			'menu_order'   => $order,
+			'post_content' => wp_slash( $content ),
 		)
 	);
 	return is_wp_error( $id ) ? 0 : (int) $id;
 };
+
+/**
+ * Create or replace a block template or template part for the active theme.
+ *
+ * @param string $type    wp_template or wp_template_part.
+ * @param string $slug    Template slug.
+ * @param string $title   Human title.
+ * @param string $content Block markup.
+ * @param string $area    Template part area, for wp_template_part only.
+ * @return int Post id, or 0 on failure.
+ */
+$pinspot_template = static function ( $type, $slug, $title, $content, $area = '' ) {
+	$found = get_posts(
+		array(
+			'post_type'        => $type,
+			'name'             => $slug,
+			'post_status'      => 'any',
+			'numberposts'      => 1,
+			'suppress_filters' => false,
+		)
+	);
+	if ( $found ) {
+		$id = (int) $found[0]->ID;
+		wp_update_post(
+			array(
+				'ID'           => $id,
+				'post_content' => wp_slash( $content ),
+			)
+		);
+	} else {
+		$id = wp_insert_post(
+			array(
+				'post_type'    => $type,
+				'post_name'    => $slug,
+				'post_title'   => $title,
+				'post_status'  => 'publish',
+				'post_content' => wp_slash( $content ),
+			)
+		);
+		$id = is_wp_error( $id ) ? 0 : (int) $id;
+	}
+	if ( $id ) {
+		wp_set_object_terms( $id, get_stylesheet(), 'wp_theme' );
+		if ( '' !== $area ) {
+			wp_set_object_terms( $id, $area, 'wp_template_part_area' );
+		}
+	}
+	return $id;
+};
+
+// ---------------------------------------------------------------------------
+// Clear WordPress's own starter content away. "Sample Page" in the navigation
+// and "Hello world!" in the archive are what an unfinished demo looks like.
+// ---------------------------------------------------------------------------
+
+foreach ( array( array( 'sample-page', 'page' ), array( 'hello-world', 'post' ) ) as $pinspot_junk ) {
+	$pinspot_found = get_page_by_path( $pinspot_junk[0], OBJECT, $pinspot_junk[1] );
+	if ( $pinspot_found ) {
+		wp_delete_post( (int) $pinspot_found->ID, true );
+	}
+}
 
 // ---------------------------------------------------------------------------
 // Secondary demo pages — one feature each.
@@ -97,7 +204,8 @@ if ( '' !== $pinspot_map ) {
 		$pinspot_intro(
 			__( 'Zoom, pan and filter', 'pinspot' ),
 			__( 'Zoom and pan are switched on, so visitors can magnify a dense plan and the pins stay anchored. Use the chips above the image to show or hide groups of pins.', 'pinspot' )
-		) . $pinspot_map
+		) . $pinspot_wide( $pinspot_map ),
+		10
 	);
 }
 
@@ -109,7 +217,8 @@ if ( '' !== $pinspot_product ) {
 		$pinspot_intro(
 			__( 'Call out features on a product shot', 'pinspot' ),
 			__( 'Numbered pins with a short description and a call-to-action button on each one. Every pin can link anywhere you like.', 'pinspot' )
-		) . $pinspot_product
+		) . $pinspot_wide( $pinspot_product ),
+		20
 	);
 }
 
@@ -121,7 +230,8 @@ if ( '' !== $pinspot_team ) {
 		$pinspot_intro(
 			__( 'Introduce people on one photo', 'pinspot' ),
 			__( 'A pin on each person, each opening a tooltip with a name, a role and a link.', 'pinspot' )
-		) . $pinspot_team
+		) . $pinspot_team,
+		30
 	);
 }
 
@@ -130,19 +240,29 @@ if ( '' !== $pinspot_team ) {
 // see the range without hunting for it.
 // ---------------------------------------------------------------------------
 
-$pinspot_home = '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">'
-	. esc_html__( 'Interactive image hotspots', 'pinspot' )
+$pinspot_home = '<!-- wp:group {"align":"full","style":{"color":{"background":"' . PINSPOT_PREVIEW_TINT . '"},"spacing":{"padding":{"top":"80px","bottom":"80px","left":"24px","right":"24px"}}},"layout":{"type":"constrained"}} -->'
+	. '<div class="wp-block-group alignfull has-background" style="background-color:' . PINSPOT_PREVIEW_TINT . ';padding-top:80px;padding-right:24px;padding-bottom:80px;padding-left:24px">'
+	. '<!-- wp:heading {"level":1,"style":{"typography":{"lineHeight":"1.1"}},"fontSize":"xx-large"} -->'
+	. '<h1 class="wp-block-heading has-xx-large-font-size" style="line-height:1.1">'
+	. esc_html__( 'Pin anything to any image', 'pinspot' )
 	. '</h1><!-- /wp:heading -->'
-	. '<!-- wp:paragraph --><p>'
-	. esc_html__( 'Everything below is the PinSpot block, running live. Click any pin — none of this is a screenshot.', 'pinspot' )
-	. '</p><!-- /wp:paragraph -->';
+	. '<!-- wp:paragraph {"fontSize":"medium"} --><p class="has-medium-font-size">'
+	. esc_html__( 'Rooms on a floor plan, products in a photo, people in a group shot. Everything below is the PinSpot block running live on this site — click any pin. Nothing here is a screenshot.', 'pinspot' )
+	. '</p><!-- /wp:paragraph -->'
+	. $pinspot_buttons(
+		array(
+			array( __( 'Open the PinSpot dashboard', 'pinspot' ), admin_url( 'admin.php?page=pinspot' ), false ),
+			array( __( 'Edit this page', 'pinspot' ), admin_url( 'edit.php?post_type=page' ), true ),
+		)
+	)
+	. '</div><!-- /wp:group -->';
 
 $pinspot_floor = $pinspot_pattern( 'floor-plan' );
 if ( '' !== $pinspot_floor ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Several images in one block', 'pinspot' ),
 		__( 'Use the Ground floor / First floor control to switch image. Each floor keeps its own pins, the category chips work across both, and the guided tour below walks the whole building.', 'pinspot' )
-	) . $pinspot_floor;
+	) . $pinspot_wide( $pinspot_floor );
 }
 
 $pinspot_shop = $pinspot_pattern( 'shop-the-look' );
@@ -150,7 +270,7 @@ if ( '' !== $pinspot_shop ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Shop the look', 'pinspot' ),
 		__( 'A pin on every item, each opening a tooltip with a short line and a button. Filter by Seating, Lighting or Decor.', 'pinspot' )
-	) . $pinspot_shop;
+	) . $pinspot_wide( $pinspot_shop );
 }
 
 $pinspot_ba = $pinspot_pattern( 'before-after' );
@@ -158,7 +278,7 @@ if ( '' !== $pinspot_ba ) {
 	$pinspot_home .= $pinspot_spacer . $pinspot_intro(
 		__( 'Before and after', 'pinspot' ),
 		__( 'The same two-image trick used as a comparison. Each version carries its own annotations.', 'pinspot' )
-	) . $pinspot_ba;
+	) . $pinspot_wide( $pinspot_ba );
 }
 
 // Links to the rest, so nothing is stranded if the theme shows no menu.
@@ -166,8 +286,7 @@ if ( $pinspot_pages ) {
 	$pinspot_links = array();
 	foreach ( $pinspot_pages as $pinspot_id ) {
 		if ( $pinspot_id ) {
-			$pinspot_links[] = '<!-- wp:list-item --><li><a href="' . esc_url( get_permalink( $pinspot_id ) ) . '">'
-				. esc_html( get_the_title( $pinspot_id ) ) . '</a></li><!-- /wp:list-item -->';
+			$pinspot_links[] = array( get_the_title( $pinspot_id ), get_permalink( $pinspot_id ), true );
 		}
 	}
 	if ( $pinspot_links ) {
@@ -176,22 +295,58 @@ if ( $pinspot_pages ) {
 				__( 'More examples', 'pinspot' ),
 				__( 'Other things the same block does.', 'pinspot' )
 			)
-			. '<!-- wp:list --><ul class="wp-block-list">' . implode( '', $pinspot_links ) . '</ul><!-- /wp:list -->';
+			. $pinspot_buttons( $pinspot_links );
 	}
 }
 
 $pinspot_home .= $pinspot_spacer
+	. '<!-- wp:group {"align":"full","style":{"color":{"background":"' . PINSPOT_PREVIEW_TINT . '"},"spacing":{"padding":{"top":"72px","bottom":"72px","left":"24px","right":"24px"}}},"layout":{"type":"constrained"}} -->'
+	. '<div class="wp-block-group alignfull has-background" style="background-color:' . PINSPOT_PREVIEW_TINT . ';padding-top:72px;padding-right:24px;padding-bottom:72px;padding-left:24px">'
 	. $pinspot_intro(
 		__( 'Build one yourself', 'pinspot' ),
-		__( 'Open PinSpot in the dashboard and choose a starter pattern, or add the PinSpot block to any page and drop pins straight onto your own image.', 'pinspot' )
-	);
+		__( 'This is a real WordPress site and you are signed in as the administrator. Open the PinSpot dashboard, pick a starter pattern, and it opens a draft page ready to edit — or add the PinSpot block to a page of your own and drop pins straight onto your image.', 'pinspot' )
+	)
+	. $pinspot_buttons(
+		array(
+			array( __( 'Pick a starter pattern', 'pinspot' ), admin_url( 'admin.php?page=pinspot' ), false ),
+			array( __( 'Start a blank page', 'pinspot' ), admin_url( 'post-new.php?post_type=page' ), true ),
+		)
+	)
+	. '</div><!-- /wp:group -->';
 
-$pinspot_front = $pinspot_page( 'pinspot-demo', __( 'PinSpot demo', 'pinspot' ), $pinspot_home );
+$pinspot_front = $pinspot_page( 'pinspot-demo', __( 'Home', 'pinspot' ), $pinspot_home );
 
 if ( $pinspot_front ) {
 	update_option( 'show_on_front', 'page' );
 	update_option( 'page_on_front', $pinspot_front );
+
+	// The hero is the page's own heading. Without this template the theme prints
+	// the page title above it and the visitor reads two titles in a row.
+	$pinspot_template(
+		'wp_template',
+		'front-page',
+		'Front Page',
+		'<!-- wp:template-part {"slug":"header","tagName":"header"} /-->'
+		. '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->'
+		. '<main class="wp-block-group"><!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /--></main>'
+		. '<!-- /wp:group -->'
+		. '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->'
+	);
 }
+
+// The stock footer is eight links to pages this site does not have.
+$pinspot_template(
+	'wp_template_part',
+	'footer',
+	'Footer',
+	'<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"48px","bottom":"48px","left":"24px","right":"24px"}}},"layout":{"type":"constrained"}} -->'
+	. '<div class="wp-block-group alignfull" style="padding-top:48px;padding-right:24px;padding-bottom:48px;padding-left:24px">'
+	. '<!-- wp:paragraph {"align":"center","fontSize":"small"} --><p class="has-text-align-center has-small-font-size">'
+	. esc_html__( 'A live WordPress site running the PinSpot plugin. Edit anything you like — nothing here is saved.', 'pinspot' )
+	. '</p><!-- /wp:paragraph -->'
+	. '</div><!-- /wp:group -->',
+	'footer'
+);
 
 update_option( 'blogname', 'PinSpot Demo' );
 update_option( 'blogdescription', __( 'Interactive image hotspots for WordPress', 'pinspot' ) );
