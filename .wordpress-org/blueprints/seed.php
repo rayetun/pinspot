@@ -79,7 +79,11 @@ $pinspot_intro = static function ( $heading, $line ) {
  * @return string
  */
 $pinspot_band = static function ( $inner, $bg = '' ) {
-	$gutter = 'clamp(24px, 4vw, 64px)';
+	// Below 1600px this is just a gutter. Above it, the padding grows to take
+	// up the slack, which caps the content at 1600 and centres it without a
+	// max-width — so every child still starts at the same left edge instead of
+	// being centred one by one, which is what a constrained layout would do.
+	$gutter = 'max(clamp(24px, 4vw, 64px), calc((100% - 1600px) / 2))';
 	$pad    = array(
 		'left'  => $gutter,
 		'right' => $gutter,
