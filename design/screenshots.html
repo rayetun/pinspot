@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listing screenshots</title>
+<style>
+	/*
+	 * WordPress.org listing screenshots, all designed at one size and rendered
+	 * one per hash: screenshots.html#1, #2 ...
+	 *
+	 *   node render.js "design/screenshots.html#1" .wordpress-org/screenshot-1.png 1600 1000 1
+	 *
+	 * Copy this into the plugin's repo as design/screenshots.html. Then:
+	 *   1. Set the colour tokens to the plugin's banner colours.
+	 *   2. Put the banner's fonts in design/fonts/ (local files, never a CDN).
+	 *   3. Point SRC at the raw captures from capture.js, and set SCALE to the
+	 *      deviceScaleFactor they were taken at.
+	 *   4. Write one SHOTS entry per screenshot, in the readme's caption order.
+	 *
+	 * Wide screens get the words above and a window that runs off the bottom
+	 * edge. Tall screens and phones get the words on the left.
+	 */
+	@font-face {
+		font-family: "Display";
+		src: url("fonts/Display.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+
+	@font-face {
+		font-family: "Text";
+		src: url("fonts/Text.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+
+	:root {
+		/* PinSpot's banner palette. Backgrounds take turns between these. */
+		--deep: #1b2352;   /* dark background (body.dark) — the wordmark's navy */
+		--ink: #1b2352;    /* text on light backgrounds */
+		--soft: #f2f4ff;   /* default light background — the banner's pale left */
+		--alt1: #e2dcfd;   /* lavender tint */
+		--alt2: #ffeec6;   /* sand tint */
+		--alt3: #dfe5ff;   /* indigo tint */
+		--alt4: #3b2a8c;   /* a second dark, for "dark: true, bg: 'alt4'" */
+		--on-dark: #ab96f8; /* the subheading on dark */
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 1600px; height: 1000px; overflow: hidden; }
+
+	body {
+		position: relative;
+		background: var(--bg, var(--soft));
+		color: var(--fg, var(--ink));
+		font-family: "Text", system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body.dark { --bg: var(--deep); --fg: #fff; --sub: var(--on-dark); --shadow: rgba(0, 0, 0, 0.45); }
+
+	/* --------------------------------------------------------------- Words */
+	.words { position: absolute; left: 96px; }
+
+	.words h1 {
+		font-family: "Display", system-ui, sans-serif;
+		font-size: 64px;
+		font-weight: 500;
+		line-height: 1.04;
+		letter-spacing: -0.012em;
+		text-wrap: balance;
+	}
+
+	.words p {
+		margin-top: 18px;
+		font-size: 25px;
+		line-height: 1.42;
+		color: var(--sub, var(--ink));
+		opacity: var(--sub-opacity, 0.82);
+		text-wrap: pretty;
+	}
+
+	body.dark .words p { --sub-opacity: 1; }
+
+	.wide .words { top: 78px; width: 1100px; }
+	.wide .words p { max-width: 860px; }
+
+	.split .words { top: 50%; transform: translateY(-50%); width: 500px; }
+
+	/* -------------------------------------------------------------- Window */
+	.win {
+		position: absolute;
+		background: #fff;
+		border-radius: 16px 16px 0 0;
+		overflow: hidden;
+		box-shadow:
+			0 0 0 1px rgba(27, 35, 82, 0.1),
+			0 40px 90px -30px var(--shadow, rgba(27, 35, 82, 0.4));
+	}
+
+	.win--closed { border-radius: 16px; }
+
+	.win__bar {
+		height: 46px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #eef0fa;
+		border-bottom: 1px solid #dde1f2;
+	}
+
+	.win__url {
+		min-width: 380px;
+		padding: 6px 20px;
+		border-radius: 999px;
+		background: #fff;
+		color: #5a6286;
+		font-size: 15px;
+		text-align: center;
+	}
+
+	/* --------------------------------------------------------------- Phone */
+	.phone {
+		position: absolute;
+		padding: 12px;
+		border-radius: 54px;
+		background: #141a3c;
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+			0 40px 80px -24px var(--shadow, rgba(27, 35, 82, 0.45));
+	}
+
+	.phone .view { border-radius: 42px; }
+
+	/* ---------------------------------------------------------------- View */
+	.view { position: relative; overflow: hidden; background: #fff; }
+	.view img { position: absolute; display: block; max-width: none; }
+
+	/* A piece of the screen laid on top, to show what the window cannot fit. */
+	.card {
+		border-radius: 14px;
+		box-shadow:
+			0 0 0 1px rgba(27, 35, 82, 0.12),
+			0 30px 70px -20px var(--shadow, rgba(27, 35, 82, 0.45));
+	}
+</style>
+</head>
+<body>
+<div class="words"><h1></h1><p></p></div>
+<script>
+	window.__ready = false; // render.js waits for true.
+
+	// Raw captures from capture.js, and the deviceScaleFactor they were taken
+	// at. Every size and crop below is in CSS pixels of the capture.
+	const SRC = '../screenshots/listing/';
+	const SCALE = 2;
+
+	// The address in each window's bar: the author's own domain, never a
+	// made-up one. Paths are only illustrations.
+	const SITE = 'rayetun.com';
+
+	// Every front-end capture is 1440 CSS px wide with the theme's content
+	// column at x 130, width 1180, and the block starting at y 187, so one
+	// crop frames them all with a 24px margin.
+	const PAGE = { x: 106, y: 163, w: 1228 };
+
+	/*
+	 * One entry per screenshot, in the readme's caption order.
+	 *   layout  'wide'  words above, the window full width, running off the bottom.
+	 *           'split' words on the left; place the window, phones and cards yourself.
+	 *   dark    true for the dark background; bg picks another token: 'alt1'...
+	 *   win     { src, url, crop: { x, y, w }, left, top, width, height }
+	 *           left/top/width: split only. height closes the window off above the
+	 *           bottom edge instead of letting it bleed over it.
+	 *   cards   [ { src, crop: { x, y, w, h }, left, top, width } ]  a piece of a screen, lifted out
+	 */
+	const SHOTS = [
+		// 1. The hero: what the plugin is, in one picture.
+		{ layout: 'wide', dark: true,
+			title: 'Turn any image into something people can explore',
+			text: 'Drop a pin anywhere on a photo. Each one opens a tooltip with a title, a description and a button.',
+			win: { src: 'tooltip', url: SITE + '/the-brief-room', crop: PAGE } },
+
+		// 2. The 1.3.0 headline feature.
+		{ layout: 'split', bg: 'soft',
+			title: 'Stack several images in one block',
+			text: 'The floors of a plan, a before and an after, a wide shot and a close-up. Visitors switch between them, and every image keeps its own pins.',
+			win: { src: 'layers', url: SITE + '/lakeside-house', crop: { x: 366, y: 163, w: 708 }, left: 660, top: 84, width: 520, height: 832 },
+			cards: [ { src: 'layers2', crop: { x: 380, y: 268, w: 680, h: 930 }, left: 1216, top: 300, width: 334 } ] },
+
+		// 3. Two states of the same block, side by side.
+		{ layout: 'wide', bg: 'alt1',
+			title: 'A before and an after, in one block',
+			text: 'Each image carries its own pins, and the guided tour counts only the ones on the image being shown.',
+			cards: [
+				{ src: 'before', crop: { x: 118, y: 175, w: 1204, h: 910 }, left: 96, top: 350, width: 724 },
+				{ src: 'after', crop: { x: 118, y: 175, w: 1204, h: 910 }, left: 780, top: 350, width: 724 },
+			] },
+
+		// 4. The commonest commercial use.
+		{ layout: 'wide', bg: 'soft',
+			title: 'Shop the look, straight from the photo',
+			text: 'Put a pin on every item in a room shot and give each one a price and a link.',
+			win: { src: 'shop', url: SITE + '/shop/the-halden-edit', crop: PAGE } },
+
+		// 5. Areas, not just points.
+		{ layout: 'split', bg: 'alt2',
+			title: 'Draw an area, not just a point',
+			text: 'Rectangles, circles and free-hand polygons over any image — a room on a plan, a district on a map, a part of a diagram.',
+			win: { src: 'areas', url: SITE + '/plans/sunset-apartment', crop: PAGE, left: 628, top: 192, width: 912, height: 611 } },
+
+		// 6. The marker gallery.
+		{ layout: 'wide', bg: 'alt3',
+			title: 'Seven marker styles, in any colour',
+			text: 'Numbers, dots, plus, info and question marks, any emoji, or an image of your own — in three sizes, with an optional pulse or bounce.',
+			win: { src: 'markers', url: SITE + '/the-brief-room', crop: PAGE } },
+
+		// 7. Guided tour: the whole block, including the bar below it.
+		{ layout: 'split', dark: true, bg: 'alt4',
+			title: 'Walk visitors through it, one pin at a time',
+			text: 'Turn on the guided tour for Previous and Next controls, a position counter, and optional autoplay that pauses for anyone who asks for less motion.',
+			win: { src: 'tour', url: SITE + '/city-guide', crop: PAGE, left: 628, top: 152, width: 912, height: 695 } },
+
+		// 8. Group filters.
+		{ layout: 'split', bg: 'soft',
+			title: 'Let people show only what they came for',
+			text: 'Give each pin a group and PinSpot adds filter chips above the image. A busy map stays readable.',
+			win: { src: 'filters', url: SITE + '/city-guide', crop: PAGE, left: 628, top: 156, width: 912, height: 688 } },
+
+		// 9. Zoom and pan — a wide image, so a card rather than a window.
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Zoom in without losing a single pin',
+			text: 'Zoom and pan around a large image. Markers stay crisp and stay exactly where you put them.',
+			cards: [
+				{ src: 'zoomout', crop: { x: 118, y: 175, w: 1204, h: 470 }, left: 96, top: 372, width: 560 },
+				{ src: 'zoom', crop: { x: 118, y: 175, w: 1204, h: 470 }, left: 500, top: 490, width: 1004 },
+			] },
+
+		// 10. Media inside a tooltip.
+		{ layout: 'wide', bg: 'soft',
+			title: 'Put a photo, a video or an embed in the tooltip',
+			text: 'Each pin can carry an image, a self-hosted video, or a YouTube or Vimeo embed that loads nothing until a visitor presses play.',
+			win: { src: 'media', url: SITE + '/lakeside-house', crop: PAGE } },
+
+		// 11. The accessible list, which sits under the image.
+		{ layout: 'split', bg: 'alt2',
+			title: 'Every pin, also written out underneath',
+			text: 'The optional list is a full text alternative for screen readers and for search engines. Every marker is a real button, and Escape puts focus back where it was.',
+			win: { src: 'list', url: SITE + '/the-brief-room', crop: PAGE, left: 640, top: 26, width: 900, height: 951 } },
+
+		// 12. Editing, on the image itself.
+		{ layout: 'wide', dark: true,
+			title: 'Write the tooltip where it sits',
+			text: 'Select a pin and type its title and description right on the image. Drag it to move it, or nudge it with the arrow keys.',
+			win: { src: 'editor-canvas', url: SITE + '/wp-admin', crop: { x: 0, y: 36, w: 1600 } } },
+
+		// 13. The block sidebar.
+		{ layout: 'split', bg: 'soft',
+			title: 'There is no settings page to hunt for',
+			text: 'Everything lives on the block: one panel per pin, one list to reorder them, and the display settings underneath.',
+			win: { src: 'editor-panels', url: SITE + '/wp-admin', crop: { x: 0, y: 36, w: 1600 }, left: 622, top: 118, width: 800, height: 396 },
+			cards: [ { src: 'editor-panels', crop: { x: 1272, y: 96, w: 328, h: 430 }, left: 1046, top: 414, width: 466 } ] },
+
+		// 14. The dashboard, and the starter patterns added in 1.3.1.
+		{ layout: 'wide', bg: 'alt3',
+			title: 'Start from a pattern, not a blank image',
+			text: 'Six ready-made layouts. Pick one and PinSpot starts a draft page with it, ready for you to swap in your own image.',
+			win: { src: 'dashboard', url: SITE + '/wp-admin', crop: { x: 0, y: 772, w: 1440 } } },
+	];
+
+	// A view of a capture: the crop's left and top edge, scaled to fill width.
+	function view( RAW, src, crop, width, height ) {
+		const [ rw, rh ] = RAW[ src ];
+		const cw = crop.w || rw - crop.x;
+		const k = width / cw;
+		const el = document.createElement( 'div' );
+		el.className = 'view';
+		el.style.width = width + 'px';
+		el.style.height = ( height || Math.round( ( rh - crop.y ) * k ) ) + 'px';
+		const img = document.createElement( 'img' );
+		img.src = SRC + src + '.png';
+		img.alt = '';
+		img.style.width = rw * k + 'px';
+		img.style.left = -crop.x * k + 'px';
+		img.style.top = -crop.y * k + 'px';
+		el.appendChild( img );
+		return el;
+	}
+
+	// The size of each capture, read from the file, in CSS pixels.
+	function sizes( shot ) {
+		const srcs = new Set( [ shot.win && shot.win.src, ...( shot.phones || [] ).map( ( p ) => p.src ), ...( shot.cards || [] ).map( ( c ) => c.src ) ].filter( Boolean ) );
+		return Promise.all( [ ...srcs ].map( ( src ) => new Promise( ( resolve ) => {
+			const img = new Image();
+			img.onload = () => resolve( [ src, [ img.naturalWidth / SCALE, img.naturalHeight / SCALE ] ] );
+			img.onerror = () => { console.error( 'missing capture', SRC + src + '.png' ); resolve( [ src, [ 1440, 1000 ] ] ); };
+			img.src = SRC + src + '.png';
+		} ) ) ).then( Object.fromEntries );
+	}
+
+	( async () => {
+		const n = Math.max( 1, Math.min( SHOTS.length, parseInt( location.hash.slice( 1 ), 10 ) || 1 ) );
+		const shot = SHOTS[ n - 1 ];
+		document.body.classList.add( shot.layout );
+		if ( shot.dark ) document.body.classList.add( 'dark' );
+		if ( shot.bg ) document.body.style.setProperty( '--bg', `var(--${ shot.bg })` );
+		document.querySelector( '.words h1' ).textContent = shot.title;
+		document.querySelector( '.words p' ).textContent = shot.text;
+
+		// The window's top depends on how tall the words set, so wait for the fonts.
+		const [ RAW ] = await Promise.all( [ sizes( shot ), document.fonts.ready ] );
+
+		if ( shot.win ) {
+			const w = shot.win;
+			const wide = shot.layout === 'wide';
+			const left = wide ? 96 : w.left;
+			const words = document.querySelector( '.words' ).getBoundingClientRect();
+			const top = wide ? Math.max( 262, Math.round( words.bottom + 34 ) ) : w.top;
+			const width = wide ? 1408 : w.width;
+			const win = document.createElement( 'div' );
+			// A window with its own height closes off above the bottom edge;
+			// without one it is tall enough to run off it.
+			win.className = w.height ? 'win win--closed' : 'win';
+			Object.assign( win.style, { left: left + 'px', top: top + 'px', width: width + 'px' } );
+			win.innerHTML = '<div class="win__bar"><span class="win__url"></span></div>';
+			win.querySelector( '.win__url' ).textContent = w.url;
+			win.appendChild( view( RAW, w.src, w.crop, width, ( w.height || 1000 - top + 40 ) - 46 ) );
+			document.body.appendChild( win );
+		}
+
+		( shot.cards || [] ).forEach( ( c ) => {
+			const k = c.width / c.crop.w;
+			const card = view( RAW, c.src, c.crop, c.width, Math.round( c.crop.h * k ) );
+			card.classList.add( 'card' );
+			Object.assign( card.style, { position: 'absolute', left: c.left + 'px', top: c.top + 'px' } );
+			document.body.appendChild( card );
+		} );
+
+		( shot.phones || [] ).forEach( ( p ) => {
+			const phone = document.createElement( 'div' );
+			phone.className = 'phone';
+			Object.assign( phone.style, { left: p.left + 'px', top: p.top + 'px' } );
+			phone.appendChild( view( RAW, p.src, { x: 0, y: 0 }, 316, 684 ) );
+			document.body.appendChild( phone );
+		} );
+
+		await Promise.all( [ ...document.images ].map( ( i ) => i.decode().catch( () => {} ) ) );
+		window.__ready = true;
+	} )();
+</script>
+</body>
+</html>

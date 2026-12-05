@@ -32,6 +32,13 @@
 # Developer docs — public on GitHub, not shipped in the .org package
 /HOOKS.md
 
+# Listing-asset sources: the screenshot layouts, their fonts and the scripts
+# that build them. Public on GitHub so the assets can be rebuilt, never part
+# of what a user installs.
+/design
+/tools
+/screenshots
+
 # Pro screenshot parked for re-add when Pro launches — not shipped, not a wp.org asset
 /assets-hold
 

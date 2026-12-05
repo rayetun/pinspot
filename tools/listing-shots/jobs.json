@@ -1,0 +1,272 @@
+{
+	"base": "http://pinspot-dev.local",
+	"header": "X-Listing-Shots",
+	"cookies": "cookies.json",
+	"out": "../../screenshots/listing",
+	"tidy": {
+		"names": [
+			[
+				"pinspot_tester",
+				"Robin Hale"
+			],
+			[
+				"Howdy, Robin Hale",
+				"Howdy, Robin"
+			]
+		]
+	},
+	"css": "header.wp-block-template-part,footer.wp-block-template-part,.wp-block-post-title{display:none!important} .wp-site-blocks{padding-top:28px!important;padding-bottom:28px!important} :root{--wp--style--global--content-size:1180px!important}",
+	"jobs": [
+		{
+			"name": "tooltip",
+			"url": "/shot-tooltip/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__marker')[0].click()",
+					"sleep": 1200
+				}
+			]
+		},
+		{
+			"name": "layers",
+			"url": "/shot-layers/",
+			"w": 1440,
+			"h": 1240,
+			"scale": 2,
+			"settle": 1200,
+			"css": ":root{--wp--style--global--content-size:660px!important}"
+		},
+		{
+			"name": "layers2",
+			"url": "/shot-layers/",
+			"w": 1440,
+			"h": 1240,
+			"scale": 2,
+			"settle": 1200,
+			"css": ":root{--wp--style--global--content-size:660px!important}",
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__layer-btn')[1].click()",
+					"sleep": 900
+				},
+				{
+					"eval": "document.querySelectorAll('.pinspot__marker')[0].click()",
+					"sleep": 900
+				}
+			]
+		},
+		{
+			"name": "before",
+			"url": "/shot-beforeafter/",
+			"w": 1440,
+			"h": 1160,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelector('.pinspot__tour-next').click()",
+					"sleep": 1100
+				}
+			]
+		},
+		{
+			"name": "after",
+			"url": "/shot-beforeafter/",
+			"w": 1440,
+			"h": 1160,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__layer-btn')[1].click()",
+					"sleep": 900
+				},
+				{
+					"eval": "document.querySelector('.pinspot__tour-next').click()",
+					"sleep": 1100
+				}
+			]
+		},
+		{
+			"name": "areas",
+			"url": "/shot-areas/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__shape')[0].click()",
+					"sleep": 1000
+				}
+			]
+		},
+		{
+			"name": "markers",
+			"url": "/shot-markers/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200
+		},
+		{
+			"name": "tour",
+			"url": "/shot-tour/",
+			"w": 1440,
+			"h": 1060,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelector('.pinspot__tour-next').click()",
+					"sleep": 1200
+				}
+			]
+		},
+		{
+			"name": "filters",
+			"url": "/shot-filters/",
+			"w": 1440,
+			"h": 1000,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "[...document.querySelectorAll('.pinspot__filter')].find(b=>b.textContent.trim()==='Walks').click()",
+					"sleep": 900
+				}
+			]
+		},
+		{
+			"name": "zoomout",
+			"url": "/shot-zoom/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200
+		},
+		{
+			"name": "zoom",
+			"url": "/shot-zoom/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__zoom-btn')[0].click()",
+					"sleep": 400
+				},
+				{
+					"eval": "document.querySelectorAll('.pinspot__zoom-btn')[0].click()",
+					"sleep": 400
+				}
+			]
+		},
+		{
+			"name": "media",
+			"url": "/shot-media/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__marker')[0].click()",
+					"sleep": 1500
+				}
+			]
+		},
+		{
+			"name": "list",
+			"url": "/shot-list/",
+			"w": 1440,
+			"h": 1500,
+			"scale": 2,
+			"settle": 1200
+		},
+		{
+			"name": "shop",
+			"url": "/shot-shop/",
+			"w": 1440,
+			"h": 980,
+			"scale": 2,
+			"settle": 1200,
+			"steps": [
+				{
+					"eval": "document.querySelectorAll('.pinspot__marker')[0].click()",
+					"sleep": 1200
+				}
+			]
+		},
+		{
+			"name": "editor-canvas",
+			"url": "/wp-admin/post.php?post=30560&action=edit",
+			"admin": true,
+			"w": 1600,
+			"h": 1000,
+			"scale": 2,
+			"settle": 2500,
+			"wait": "iframe[name=\"editor-canvas\"]",
+			"steps": [
+				{
+					"eval": "1",
+					"sleep": 5000
+				},
+				{
+					"canvasClick": ".pinspot__image, img",
+					"nth": 0,
+					"sleep": 1800
+				},
+				{
+					"canvasClick": ".pinspot__marker",
+					"nth": 1,
+					"sleep": 2200
+				}
+			]
+		},
+		{
+			"name": "editor-panels",
+			"url": "/wp-admin/post.php?post=30560&action=edit",
+			"admin": true,
+			"w": 1600,
+			"h": 1000,
+			"scale": 2,
+			"settle": 2500,
+			"wait": "iframe[name=\"editor-canvas\"]",
+			"steps": [
+				{
+					"eval": "1",
+					"sleep": 5000
+				},
+				{
+					"canvasClick": ".pinspot__image, img",
+					"nth": 0,
+					"sleep": 2000
+				},
+				{
+					"eval": "(()=>{const t=[...document.querySelectorAll('.components-panel__body-title button')].find(b=>b.textContent.trim()==='All hotspots'); if(t&&t.getAttribute('aria-expanded')==='false') t.click();})()",
+					"sleep": 1200
+				},
+				{
+					"eval": "(()=>{const t=[...document.querySelectorAll('.components-panel__body-title button')].find(b=>b.textContent.trim()==='All hotspots'); t.closest('.components-panel__body').scrollIntoView({block:'start'});})()",
+					"sleep": 900
+				}
+			]
+		},
+		{
+			"name": "dashboard",
+			"url": "/wp-admin/admin.php?page=pinspot",
+			"admin": true,
+			"w": 1440,
+			"h": 1700,
+			"scale": 2,
+			"settle": 3000,
+			"css": "#adminmenumain{display:none!important}#wpcontent,#wpfooter{margin-left:0!important}"
+		}
+	]
+}

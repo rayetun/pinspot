@@ -184,19 +184,20 @@ Privacy Policy: https://vimeo.com/privacy
 
 == Screenshots ==
 
-1. A rich, accessible tooltip on the front end — title, description, and a call-to-action button, with an animated marker.
-2. Stack several images in one block — the floors of a floor plan, a before and an after, or a wide shot and a close-up. Visitors switch between them with a built-in control, and each image keeps its own hotspots.
-3. A before and an after in a single block. Each image carries its own pins, so the tour counts only the ones on the image being shown.
-4. A tooltip playing an embedded YouTube video, loaded only after the visitor clicks play.
-5. Mix and match marker styles — numbered, dots, emoji, or your own custom image.
-6. Guided tour mode — Previous / Next controls (with optional autoplay) walk visitors through every hotspot in order.
-7. Group filter chips above the image let visitors show or hide pins by category — ideal for maps and floor plans.
-8. Zoom and pan into a large image; markers stay crisp and perfectly anchored.
-9. The optional accessible list beneath the image — a full text alternative for screen readers and SEO.
-10. Edit right on the image — type a pin’s title and description in the on-canvas tooltip editor.
-11. The block editor: place pins, reorder them, and configure content, marker, and behavior in the sidebar.
-12. Draw clickable areas — polygon, rectangle, or circle regions over any image (here, districts on a city map), each opening its own tooltip.
-13. “Shop the look” — turn a room photo into an interactive image with a hotspot on each item (bind hotspots to WooCommerce products with PinSpot Pro).
+1. A rich, accessible tooltip on the front end — title, description and a call-to-action button, on an ordinary photo.
+2. Stack several images in one block — the floors of a plan, a before and an after, or a wide shot and a close-up. Visitors switch between them with a built-in control, and each image keeps its own hotspots.
+3. A before and an after in a single block. Each image carries its own pins, so the guided tour counts only the ones on the image being shown.
+4. “Shop the look” — turn a room photo into an interactive image with a pin on each item, a price and a link.
+5. Draw clickable areas — rectangle, circle or free-hand polygon regions over any image (here, the rooms on a floor plan), each opening its own tooltip.
+6. Mix and match marker styles — numbered, dot, plus, info, question, any emoji, or your own image, in three sizes and any colour.
+7. Guided tour mode — Previous / Next controls, a position counter and optional autoplay walk visitors through every hotspot in order.
+8. Group filter chips above the image let visitors show or hide pins by category — ideal for maps and floor plans.
+9. Zoom and pan into a large image; markers stay crisp and perfectly anchored.
+10. Tooltips can carry media — an image, a self-hosted video, or a YouTube or Vimeo embed that loads nothing until a visitor presses play.
+11. The optional accessible list beneath the image — a full text alternative for screen readers and for search engines.
+12. Edit right on the image — type a pin’s title and description in the on-canvas tooltip editor.
+13. Everything lives on the block: a panel for each pin, one list to reorder them, and the display settings underneath.
+14. Starter patterns on the PinSpot dashboard — pick one and PinSpot opens a draft page with it, ready for you to edit.
 
 == Changelog ==
 
