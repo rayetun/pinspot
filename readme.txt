@@ -187,7 +187,7 @@ Privacy Policy: https://vimeo.com/privacy
 1. A rich, accessible tooltip on the front end — title, description and a call-to-action button, on an ordinary photo.
 2. Stack several images in one block — the floors of a plan, a before and an after, or a wide shot and a close-up. Visitors switch between them with a built-in control, and each image keeps its own hotspots.
 3. A before and an after in a single block. Each image carries its own pins, so the guided tour counts only the ones on the image being shown.
-4. “Shop the look” — turn a room photo into an interactive image with a pin on each item, a price and a link.
+4. “Shop the look” — turn a room photo into an interactive image with a pin on each item, a price and a link (bind pins to WooCommerce products with PinSpot Pro).
 5. Draw clickable areas — rectangle, circle or free-hand polygon regions over any image (here, the rooms on a floor plan), each opening its own tooltip.
 6. Mix and match marker styles — numbered, dot, plus, info, question, any emoji, or your own image, in three sizes and any colour.
 7. Guided tour mode — Previous / Next controls, a position counter and optional autoplay walk visitors through every hotspot in order.
