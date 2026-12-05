@@ -76,9 +76,10 @@ $pinspot_intro = static function ( $heading, $line ) {
  *
  * @param string $inner Block markup to wrap.
  * @param string $bg    Optional background colour; adds vertical padding too.
+ * @param string $extra Optional extra class, used to size the block to the image.
  * @return string
  */
-$pinspot_band = static function ( $inner, $bg = '' ) {
+$pinspot_band = static function ( $inner, $bg = '', $extra = '' ) {
 	// Below 1600px this is just a gutter. Above it, the padding grows to take
 	// up the slack, which caps the content at 1600 and centres it without a
 	// max-width — so every child still starts at the same left edge instead of
@@ -98,6 +99,9 @@ $pinspot_band = static function ( $inner, $bg = '' ) {
 		'style'  => array( 'spacing' => array( 'padding' => $pad ) ),
 		'layout' => array( 'type' => 'default' ),
 	);
+	if ( '' !== $extra ) {
+		$attrs['className'] = $extra;
+	}
 	if ( '' !== $bg ) {
 		$attrs['style']['color'] = array( 'background' => $bg );
 	}
@@ -111,7 +115,8 @@ $pinspot_band = static function ( $inner, $bg = '' ) {
 	}
 
 	return '<!-- wp:group ' . wp_json_encode( $attrs ) . ' -->'
-		. '<div class="wp-block-group alignfull' . ( '' !== $bg ? ' has-background' : '' ) . '"'
+		. '<div class="wp-block-group alignfull' . ( '' !== $bg ? ' has-background' : '' )
+		. ( '' !== $extra ? ' ' . $extra : '' ) . '"'
 		. ' style="' . $css . '">' . $inner . '</div>'
 		. '<!-- /wp:group -->';
 };
@@ -265,7 +270,9 @@ if ( '' !== $pinspot_map ) {
 			$pinspot_intro(
 				__( 'Zoom, pan and filter', 'pinspot' ),
 				__( 'Zoom and pan are switched on, so visitors can magnify a dense plan and the pins stay anchored. Use the chips above the image to show or hide groups of pins.', 'pinspot' )
-			) . $pinspot_map
+			) . $pinspot_map,
+			'',
+			'pinspot-fit'
 		),
 		10
 	);
@@ -280,7 +287,9 @@ if ( '' !== $pinspot_product ) {
 			$pinspot_intro(
 				__( 'Call out features on a product shot', 'pinspot' ),
 				__( 'Numbered pins with a short description and a call-to-action button on each one. Every pin can link anywhere you like.', 'pinspot' )
-			) . $pinspot_product
+			) . $pinspot_product,
+			'',
+			'pinspot-fit'
 		),
 		20
 	);
@@ -295,7 +304,9 @@ if ( '' !== $pinspot_team ) {
 			$pinspot_intro(
 				__( 'Introduce people on one photo', 'pinspot' ),
 				__( 'A pin on each person, each opening a tooltip with a name, a role and a link.', 'pinspot' )
-			) . $pinspot_team
+			) . $pinspot_team,
+			'',
+			'pinspot-fit'
 		),
 		30
 	);
@@ -332,7 +343,9 @@ if ( '' !== $pinspot_floor ) {
 		$pinspot_intro(
 			__( 'Several images in one block', 'pinspot' ),
 			__( 'Use the Ground floor / First floor control to switch image. Each floor keeps its own pins, the category chips work across both, and the guided tour below walks the whole building.', 'pinspot' )
-		) . $pinspot_no_list( $pinspot_floor )
+		) . $pinspot_no_list( $pinspot_floor ),
+		'',
+		'pinspot-fit-tall'
 	);
 }
 
@@ -342,7 +355,9 @@ if ( '' !== $pinspot_shop ) {
 		$pinspot_intro(
 			__( 'Shop the look', 'pinspot' ),
 			__( 'A pin on every item, each opening a tooltip with a short line and a button. Filter by Seating, Lighting or Decor. The text list underneath is the optional text alternative for screen readers and search engines — you can switch it on for any block.', 'pinspot' )
-		) . $pinspot_shop
+		) . $pinspot_shop,
+		'',
+		'pinspot-fit'
 	);
 }
 
@@ -352,7 +367,9 @@ if ( '' !== $pinspot_ba ) {
 		$pinspot_intro(
 			__( 'Before and after', 'pinspot' ),
 			__( 'The same two-image trick used as a comparison. Each version carries its own annotations.', 'pinspot' )
-		) . $pinspot_no_list( $pinspot_ba )
+		) . $pinspot_no_list( $pinspot_ba ),
+		'',
+		'pinspot-fit'
 	);
 }
 
@@ -424,6 +441,26 @@ $pinspot_template(
 	. '</div><!-- /wp:group -->',
 	'footer'
 );
+
+// Keep a whole demo image on screen. The block is sized from the viewport's
+// HEIGHT and the image's aspect ratio rather than from the width of the page,
+// so a visitor never has to scroll to see what a pin is pinned to — which is
+// the one thing the preview exists to show.
+//
+// The cap goes on the block, never on the <img>. The plugin sets the image to
+// width:100% precisely so marker percentages map onto the image box; capping
+// the image alone would leave the markers behind. Capping the block shrinks
+// both together.
+//
+// margin 0 rather than the plugin's auto, so the image keeps the same left
+// edge as the heading above it instead of centring on its own.
+$pinspot_css = '.wp-block-pinspot-image-hotspots{margin-left:0;margin-right:0}'
+	. '.pinspot-fit .wp-block-pinspot-image-hotspots{max-width:min(100%, calc(66vh * 16 / 9))}'
+	. '.pinspot-fit-tall .wp-block-pinspot-image-hotspots{max-width:min(100%, calc(66vh * 3 / 2))}';
+
+if ( function_exists( 'wp_update_custom_css_post' ) ) {
+	wp_update_custom_css_post( $pinspot_css );
+}
 
 update_option( 'blogname', 'PinSpot Demo' );
 update_option( 'blogdescription', __( 'Interactive image hotspots for WordPress', 'pinspot' ) );
