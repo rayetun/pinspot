@@ -1,0 +1,35 @@
+name: Update WordPress.org assets
+
+# Listing assets — screenshots, banner, icon and the Live Preview blueprint —
+# live in SVN `assets/`, beside `trunk/`, and are not part of the plugin zip.
+# Until now they only reached WordPress.org on a tagged release, which meant a
+# screenshot fix or a blueprint tweak needed a version bump it did not deserve.
+#
+# This is assets-only: no build, no version bump, no `trunk/` write, so it
+# cannot collide with deploy.yml over SVN.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.wordpress-org/**'
+      - 'readme.txt'
+  # Useful after the directory's indexing delay, or to re-push unchanged assets.
+  workflow_dispatch:
+
+jobs:
+  assets:
+    name: Sync .wordpress-org to SVN assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Nested subdirectories (assets/blueprints/blueprint.json) DO sync, even
+      # though the action's README never says so.
+      - name: Update assets
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: pinspot
+          ASSETS_DIR: .wordpress-org

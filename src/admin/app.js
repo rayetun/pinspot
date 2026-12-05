@@ -7,6 +7,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import {
 	Button,
+	Notice,
 	SelectControl,
 	ColorPalette,
 	BaseControl,
@@ -170,7 +171,7 @@ const QUICK_ACTIONS = [
 		'block-default',
 		__( 'Try a starter pattern', 'pinspot' ),
 		__( 'Insert a ready-made layout and edit it in seconds.', 'pinspot' ),
-		links.docs,
+		'#pinspot-patterns',
 	],
 	[
 		'book',
@@ -471,6 +472,99 @@ function ReviewAsk() {
 	);
 }
 
+/**
+ * The starter-pattern picker.
+ *
+ * "Try a starter pattern" used to link to the plugin's own wordpress.org
+ * listing, which does nothing for someone who already installed it. This lists
+ * the real registered patterns with their own first image as a thumbnail, and
+ * starts a draft page from whichever one is chosen.
+ *
+ * @return {JSX.Element|null} The section, or null when no patterns are registered.
+ */
+function PatternGallery() {
+	const patterns = data.patterns || [];
+	const [ busy, setBusy ] = useState( '' );
+	const [ error, setError ] = useState( '' );
+
+	if ( ! patterns.length ) {
+		return null;
+	}
+
+	const insert = ( slug ) => {
+		setBusy( slug );
+		setError( '' );
+		apiFetch( {
+			path: '/pinspot/v1/try-pattern',
+			method: 'POST',
+			data: { pattern: slug },
+		} )
+			.then( ( res ) => {
+				if ( res && res.editUrl ) {
+					window.location.href = res.editUrl;
+				} else {
+					setBusy( '' );
+					setError( __( 'Could not start a draft page.', 'pinspot' ) );
+				}
+			} )
+			.catch( ( e ) => {
+				setBusy( '' );
+				setError(
+					( e && e.message ) ||
+						__( 'Could not start a draft page.', 'pinspot' )
+				);
+			} );
+	};
+
+	return (
+		<>
+			<h2 className="pinspot-section" id="pinspot-patterns">
+				{ __( 'Starter patterns', 'pinspot' ) }
+			</h2>
+			<p className="pinspot-section__intro">
+				{ __(
+					'Pick one and PinSpot starts a draft page with it, ready for you to swap in your own image.',
+					'pinspot'
+				) }
+			</p>
+			{ error && (
+				<Notice status="error" isDismissible={ false }>
+					{ error }
+				</Notice>
+			) }
+			<div className="pinspot-grid pinspot-grid--3">
+				{ patterns.map( ( p ) => (
+					<Card key={ p.slug } className="pinspot-pattern">
+						{ p.preview && (
+							<img
+								className="pinspot-pattern__thumb"
+								src={ p.preview }
+								alt=""
+							/>
+						) }
+						<div className="pinspot-pattern__body">
+							<div className="pinspot-pattern__title">
+								{ p.title }
+							</div>
+							<p>{ p.description }</p>
+							<Button
+								variant="secondary"
+								isBusy={ busy === p.slug }
+								disabled={ !! busy }
+								onClick={ () => insert( p.slug ) }
+							>
+								{ busy === p.slug
+									? __( 'Starting a draft…', 'pinspot' )
+									: __( 'Try this pattern', 'pinspot' ) }
+							</Button>
+						</div>
+					</Card>
+				) ) }
+			</div>
+		</>
+	);
+}
+
 function Overview( { go } ) {
 	const stats = data.stats || {};
 	const tiles = [
@@ -575,6 +669,8 @@ function Overview( { go } ) {
 					</a>
 				) ) }
 			</div>
+
+			<PatternGallery />
 
 			{ showPro && ! data.proActive && (
 				<Card className="pinspot-cta">

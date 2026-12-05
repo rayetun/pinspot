@@ -984,3 +984,50 @@ $sidebar: #171e3f;
 		gap: 8px;
 	}
 }
+
+// Starter-pattern picker on the dashboard.
+.pinspot-section__intro {
+	margin: -6px 0 16px;
+	max-width: 70ch;
+	opacity: 0.75;
+}
+
+.pinspot-pattern {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+
+	.pinspot-pattern__thumb {
+		aspect-ratio: 16 / 10;
+		background: rgba(0, 0, 0, 0.04);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+		display: block;
+		// contain, not cover: these are whole floor plans and scenes, and a
+		// crop would hide the very thing the thumbnail is there to show.
+		object-fit: contain;
+		width: 100%;
+	}
+
+	.pinspot-pattern__body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 8px;
+		padding: 16px 18px 18px;
+	}
+
+	.pinspot-pattern__title {
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	p {
+		flex: 1 1 auto;
+		margin: 0;
+		opacity: 0.8;
+	}
+
+	.components-button {
+		align-self: flex-start;
+	}
+}

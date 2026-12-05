@@ -5,7 +5,7 @@ Tags: image hotspot, image map, interactive images, shoppable images, floor plan
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -200,6 +200,10 @@ Privacy Policy: https://vimeo.com/privacy
 
 == Changelog ==
 
+= 1.3.1 =
+* Fix: **"Try a starter pattern" now does something.** On the PinSpot dashboard it linked to the plugin's own WordPress.org page, which is no use to someone who has already installed it. It now lists all six starter patterns with a thumbnail of each, and starts a draft page from whichever one you pick. Thank you to the reviewer who reported this.
+* New: **Live Preview.** You can now try PinSpot straight from its WordPress.org page, in your browser, without installing anything — complete with demo pages for floor plans, shop-the-look, before/after and more.
+
 = 1.3.0 =
 * New: 🗂️ **Stack several images in one block** — the floors of a floor plan, a before and an after, or a wide shot and a close-up. Visitors switch between them with a built-in control, and each image keeps its own hotspots.
 * New: the guided tour can **run across every image**, switching as it goes — so a tour can walk a whole building, not just one floor.
@@ -239,6 +243,9 @@ Privacy Policy: https://vimeo.com/privacy
 * Initial release: interactive image hotspots block with rich tooltips, media, light/dark themes, click or hover triggers, smart placement, zoom & pan, lightbox, click-to-load video facades, deep links, import/export, three starter patterns, an optional accessible hotspot list, and full keyboard, screen-reader, reduced-motion, and RTL support.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Fixes the "Try a starter pattern" button, which went to the plugin's web page instead of giving you the patterns. You can now pick one and it starts a draft for you.
 
 = 1.3.0 =
 Stack several images in one block with a switcher — floor-plan floors, before and after — each with its own hotspots. Add-on developers: read hotspots via Pinspot_Layers.

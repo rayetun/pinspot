@@ -217,6 +217,7 @@ final class Pinspot_Admin {
 			'showPro'   => $show_pro,
 			'settings'  => $this->get_settings(),
 			'stats'     => $stats,
+			'patterns'  => $this->patterns(),
 			'askReview' => $this->review_ask( (int) $stats['blocksInUse'] ),
 			'links'     => array(
 				'upgrade' => esc_url( $upgrade ),
@@ -252,6 +253,45 @@ final class Pinspot_Admin {
 			'patterns'     => 6,
 			'markerStyles' => 7,
 		);
+	}
+
+	/**
+	 * The registered PinSpot starter patterns, for the dashboard picker.
+	 *
+	 * Read from the live pattern registry rather than a hand-kept list, so a
+	 * pattern added to /patterns shows up here without touching this file. The
+	 * thumbnail is the pattern's own first image, pulled out of its block
+	 * markup — no separate preview assets to keep in step.
+	 *
+	 * @return array[] Each: slug, title, description, preview.
+	 */
+	private function patterns() {
+		if ( ! class_exists( 'WP_Block_Patterns_Registry' ) ) {
+			return array();
+		}
+
+		$out = array();
+		foreach ( WP_Block_Patterns_Registry::get_instance()->get_all_registered() as $pattern ) {
+			if ( empty( $pattern['name'] ) || 0 !== strpos( $pattern['name'], 'pinspot/' ) ) {
+				continue;
+			}
+
+			$preview = '';
+			if ( ! empty( $pattern['content'] ) && preg_match( '/"imageUrl":"([^"]+)"/', $pattern['content'], $m ) ) {
+				// The value sits inside JSON inside a block comment, so the
+				// slashes are escaped; json_decode puts the URL back together.
+				$decoded = json_decode( '"' . $m[1] . '"' );
+				$preview = is_string( $decoded ) ? $decoded : '';
+			}
+
+			$out[] = array(
+				'slug'        => substr( $pattern['name'], strlen( 'pinspot/' ) ),
+				'title'       => isset( $pattern['title'] ) ? (string) $pattern['title'] : '',
+				'description' => isset( $pattern['description'] ) ? (string) $pattern['description'] : '',
+				'preview'     => esc_url_raw( $preview ),
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -303,6 +343,24 @@ final class Pinspot_Admin {
 	 * Register the settings REST routes.
 	 */
 	public function register_rest() {
+		register_rest_route(
+			self::REST_NS,
+			'/try-pattern',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'rest_try_pattern' ),
+					'permission_callback' => array( $this, 'rest_can_edit_pages' ),
+					'args'                => array(
+						'pattern' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_key',
+						),
+					),
+				),
+			)
+		);
 		register_rest_route(
 			self::REST_NS,
 			'/review-dismiss',
@@ -360,6 +418,75 @@ final class Pinspot_Admin {
 		$clean = $this->sanitize_settings( (array) $request->get_json_params() );
 		update_option( self::OPTION, $clean );
 		return rest_ensure_response( $clean );
+	}
+
+	/**
+	 * REST permission for creating the draft page behind "Try this pattern".
+	 *
+	 * Creating a page needs the page capability, not just access to this
+	 * screen, so it is checked separately from the settings routes.
+	 *
+	 * @return bool
+	 */
+	public function rest_can_edit_pages() {
+		return current_user_can( 'edit_pages' );
+	}
+
+	/**
+	 * POST /try-pattern — start a draft page from a starter pattern.
+	 *
+	 * The dashboard used to advertise "Try a starter pattern" with a link to
+	 * the plugin's own wordpress.org listing, which did nothing for someone who
+	 * had already installed it. This puts the pattern into a real draft and
+	 * hands back the editor URL to open.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function rest_try_pattern( $request ) {
+		$slug = (string) $request->get_param( 'pattern' );
+		$name = 'pinspot/' . $slug;
+
+		$registry = WP_Block_Patterns_Registry::get_instance();
+		if ( ! $registry->is_registered( $name ) ) {
+			return new WP_Error(
+				'pinspot_unknown_pattern',
+				__( 'That starter pattern is not available.', 'pinspot' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		$pattern = $registry->get_registered( $name );
+		if ( empty( $pattern['content'] ) ) {
+			return new WP_Error(
+				'pinspot_empty_pattern',
+				__( 'That starter pattern has no content.', 'pinspot' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$title = ! empty( $pattern['title'] ) ? (string) $pattern['title'] : __( 'PinSpot', 'pinspot' );
+
+		$post_id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'draft',
+				'post_title'   => $title,
+				'post_content' => (string) $pattern['content'],
+			),
+			true
+		);
+
+		if ( is_wp_error( $post_id ) ) {
+			return $post_id;
+		}
+
+		return rest_ensure_response(
+			array(
+				'id'      => (int) $post_id,
+				'editUrl' => admin_url( 'post.php?post=' . (int) $post_id . '&action=edit' ),
+			)
+		);
 	}
 
 	/**
