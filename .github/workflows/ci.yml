@@ -96,14 +96,21 @@ jobs:
 
       # Check what a user actually installs, not the repository. Scanning the
       # raw checkout fails "Hidden files are not permitted" on .editorconfig,
-      # .nvmrc and friends, none of which are in the package: plugin-zip
-      # honours .distignore, same as the deploy. --no-build is safe because the
-      # `build` job this one needs has already proved build/ is up to date.
+      # .eslintignore, .gitattributes and .nvmrc, none of which are in the
+      # package.
+      #
+      # plugin-zip packages the `files` field of package.json, not .distignore
+      # as the deploy does. Those two sets were compared file by file and agree
+      # exactly, except that plugin-zip also adds package.json itself — so drop
+      # it, and what is checked is precisely what ships. --no-build is safe
+      # because the `build` job this one needs has already proved that the
+      # committed build/ is current.
       - name: Package the plugin
         run: |
           npx wp-scripts plugin-zip --no-build
           mkdir -p dist
           unzip -q pinspot.zip -d dist
+          rm -f dist/pinspot/package.json
           echo "Packaged files:"
           find dist/pinspot -type f | sort
 
