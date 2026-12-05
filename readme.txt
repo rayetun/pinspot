@@ -5,7 +5,7 @@ Tags: image hotspot, image map, interactive images, shoppable images, floor plan
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -201,6 +201,10 @@ Privacy Policy: https://vimeo.com/privacy
 
 == Changelog ==
 
+= 1.3.2 =
+* Improve: **the starter patterns now read like real pages.** Every pin had the same filler line — "What visitors will find here." eight times on the floor plan, "Role or fun fact." on all four team pins, which both looked unfinished and taught nothing about what a good hotspot says. Each pin now carries its own copy, written to the demo image it sits on.
+* Improve: the Zoomable map tour pattern groups its pins, so it ships with working filter chips instead of three pins all called "Point of interest".
+
 = 1.3.1 =
 * Fix: **"Try a starter pattern" now does something.** On the PinSpot dashboard it linked to the plugin's own WordPress.org page, which is no use to someone who has already installed it. It now lists all six starter patterns with a thumbnail of each, and starts a draft page from whichever one you pick. Thank you to the reviewer who reported this.
 * New: **Live Preview.** You can now try PinSpot straight from its WordPress.org page, in your browser, without installing anything — complete with demo pages for floor plans, shop-the-look, before/after and more.
@@ -244,6 +248,9 @@ Privacy Policy: https://vimeo.com/privacy
 * Initial release: interactive image hotspots block with rich tooltips, media, light/dark themes, click or hover triggers, smart placement, zoom & pan, lightbox, click-to-load video facades, deep links, import/export, three starter patterns, an optional accessible hotspot list, and full keyboard, screen-reader, reduced-motion, and RTL support.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+The starter patterns now come with real copy on every pin instead of the same placeholder line repeated.
 
 = 1.3.1 =
 Fixes the "Try a starter pattern" button, which went to the plugin's web page instead of giving you the patterns. You can now pick one and it starts a draft for you.
