@@ -100,8 +100,8 @@ $pinspot_shape_geometry = static function ( $hotspot ) {
 				rtrim( rtrim( sprintf( '%.2F', ( ( $xs[ $i ] - $minx ) / $boxw ) * 100 ), '0' ), '.' ),
 				rtrim( rtrim( sprintf( '%.2F', ( ( $ys[ $i ] - $miny ) / $boxh ) * 100 ), '0' ), '.' )
 			);
-			$sumx += $xs[ $i ];
-			$sumy += $ys[ $i ];
+			$sumx         += $xs[ $i ];
+			$sumy         += $ys[ $i ];
 		}
 
 		return array(
@@ -252,8 +252,8 @@ if ( $pinspot_enable_tour ) {
 			if ( ! is_array( $pinspot_th ) ) {
 				continue;
 			}
-			$pinspot_tour_ids[]    = isset( $pinspot_th['id'] ) ? (string) $pinspot_th['id'] : $pinspot_fallback_id( $pinspot_tl, $pinspot_ti );
-			$pinspot_th_title      = isset( $pinspot_th['title'] ) ? (string) $pinspot_th['title'] : '';
+			$pinspot_tour_ids[] = isset( $pinspot_th['id'] ) ? (string) $pinspot_th['id'] : $pinspot_fallback_id( $pinspot_tl, $pinspot_ti );
+			$pinspot_th_title   = isset( $pinspot_th['title'] ) ? (string) $pinspot_th['title'] : '';
 			/* translators: %d: hotspot number. */
 			$pinspot_tour_titles[] = '' !== $pinspot_th_title ? $pinspot_th_title : sprintf( __( 'Hotspot %d', 'pinspot' ), $pinspot_ti + 1 );
 			$pinspot_tour_layers[] = $pinspot_tl;
@@ -305,8 +305,8 @@ if ( $pinspot_enable_tour && $pinspot_tour_count > 1 ) {
 }
 
 // Optional custom tooltip colors (override the light/dark preset via CSS vars).
-$pinspot_tip_bg    = isset( $attributes['tooltipBg'] ) ? sanitize_hex_color( $attributes['tooltipBg'] ) : '';
-$pinspot_tip_text  = isset( $attributes['tooltipText'] ) ? sanitize_hex_color( $attributes['tooltipText'] ) : '';
+$pinspot_tip_bg     = isset( $attributes['tooltipBg'] ) ? sanitize_hex_color( $attributes['tooltipBg'] ) : '';
+$pinspot_tip_text   = isset( $attributes['tooltipText'] ) ? sanitize_hex_color( $attributes['tooltipText'] ) : '';
 $pinspot_wrap_style = sprintf( '--pinspot-tooltip-width:%dpx;', $pinspot_tooltip_width );
 if ( $pinspot_tip_bg ) {
 	$pinspot_wrap_style .= '--pinspot-tip-bg:' . $pinspot_tip_bg . ';';
@@ -406,13 +406,13 @@ do_action( 'pinspot_render_before', $attributes );
 	>
 		<div class="pinspot__stage" data-wp-style--transform="state.stageTransform">
 			<?php foreach ( $pinspot_layers as $pinspot_layer_index => $pinspot_layer ) : ?>
-			<?php $pinspot_hotspots = $pinspot_layer['hotspots']; ?>
+				<?php $pinspot_hotspots = $pinspot_layer['hotspots']; ?>
 			<div
 				class="pinspot__layer"
 				<?php if ( $pinspot_is_multi ) : ?>
-				<?php echo wp_kses_data( wp_interactivity_data_wp_context( array( 'layerIndex' => $pinspot_layer_index ) ) ); ?>
+					<?php echo wp_kses_data( wp_interactivity_data_wp_context( array( 'layerIndex' => $pinspot_layer_index ) ) ); ?>
 				data-wp-bind--hidden="!state.layerActive"
-				<?php echo 0 === $pinspot_layer_index ? '' : 'hidden'; ?>
+					<?php echo 0 === $pinspot_layer_index ? '' : 'hidden'; ?>
 				<?php endif; ?>
 			>
 			<img
@@ -424,159 +424,159 @@ do_action( 'pinspot_render_before', $attributes );
 				height="<?php echo absint( $pinspot_layer['imageHeight'] ); ?>"
 				<?php endif; ?>
 				<?php if ( $pinspot_layer_index > 0 ) : ?>
-				<?php
-				/*
-				 * Deliberately NOT loading="lazy". A lazy image inside a hidden
-				 * layer is never in the viewport, so the browser defers it until
-				 * the visitor switches — and they then watch an empty frame
-				 * while it downloads, on the one interaction this feature is
-				 * about. Low fetch priority instead: it still loads up front,
-				 * but behind the visible layer and everything else that matters.
-				 */
-				?>
+					<?php
+					/*
+					* Deliberately NOT loading="lazy". A lazy image inside a hidden
+					* layer is never in the viewport, so the browser defers it until
+					* the visitor switches — and they then watch an empty frame
+					* while it downloads, on the one interaction this feature is
+					* about. Low fetch priority instead: it still loads up front,
+					* but behind the visible layer and everything else that matters.
+					*/
+					?>
 				fetchpriority="low"
 				decoding="async"
 				<?php endif; ?>
 			/>
-			<?php foreach ( $pinspot_hotspots as $pinspot_index => $pinspot_hotspot ) : ?>
-				<?php
-				if ( ! is_array( $pinspot_hotspot ) ) {
-					continue;
-				}
+				<?php foreach ( $pinspot_hotspots as $pinspot_index => $pinspot_hotspot ) : ?>
+					<?php
+					if ( ! is_array( $pinspot_hotspot ) ) {
+						continue;
+					}
 
-				$pinspot_id    = isset( $pinspot_hotspot['id'] ) ? (string) $pinspot_hotspot['id'] : $pinspot_fallback_id( $pinspot_layer_index, $pinspot_index );
-				$pinspot_x     = isset( $pinspot_hotspot['x'] ) ? (float) $pinspot_hotspot['x'] : 50;
-				$pinspot_y     = isset( $pinspot_hotspot['y'] ) ? (float) $pinspot_hotspot['y'] : 50;
-				$pinspot_title = isset( $pinspot_hotspot['title'] ) ? (string) $pinspot_hotspot['title'] : '';
-				$pinspot_desc  = isset( $pinspot_hotspot['description'] ) ? (string) $pinspot_hotspot['description'] : '';
-				$pinspot_num   = $pinspot_index + 1;
+					$pinspot_id    = isset( $pinspot_hotspot['id'] ) ? (string) $pinspot_hotspot['id'] : $pinspot_fallback_id( $pinspot_layer_index, $pinspot_index );
+					$pinspot_x     = isset( $pinspot_hotspot['x'] ) ? (float) $pinspot_hotspot['x'] : 50;
+					$pinspot_y     = isset( $pinspot_hotspot['y'] ) ? (float) $pinspot_hotspot['y'] : 50;
+					$pinspot_title = isset( $pinspot_hotspot['title'] ) ? (string) $pinspot_hotspot['title'] : '';
+					$pinspot_desc  = isset( $pinspot_hotspot['description'] ) ? (string) $pinspot_hotspot['description'] : '';
+					$pinspot_num   = $pinspot_index + 1;
 
-				// Draw-area geometry: null for a pin (or invalid shape → pin).
-				$pinspot_geo = $pinspot_shape_geometry( $pinspot_hotspot );
-				if ( $pinspot_geo ) {
-					// The tooltip anchors at the shape's centre.
-					$pinspot_x = $pinspot_geo['cx'];
-					$pinspot_y = $pinspot_geo['cy'];
-				}
+					// Draw-area geometry: null for a pin (or invalid shape → pin).
+					$pinspot_geo = $pinspot_shape_geometry( $pinspot_hotspot );
+					if ( $pinspot_geo ) {
+						// The tooltip anchors at the shape's centre.
+						$pinspot_x = $pinspot_geo['cx'];
+						$pinspot_y = $pinspot_geo['cy'];
+					}
 
-				// Marker appearance.
-				$pinspot_marker_style = isset( $pinspot_hotspot['markerStyle'] ) ? (string) $pinspot_hotspot['markerStyle'] : 'number';
-				$pinspot_marker_size  = isset( $pinspot_hotspot['markerSize'] ) ? (string) $pinspot_hotspot['markerSize'] : 'medium';
-				$pinspot_marker_color = isset( $pinspot_hotspot['markerColor'] ) ? sanitize_hex_color( $pinspot_hotspot['markerColor'] ) : '';
-				$pinspot_animation    = isset( $pinspot_hotspot['animation'] ) ? (string) $pinspot_hotspot['animation'] : '';
-				$pinspot_marker_emoji = isset( $pinspot_hotspot['markerValue'] ) ? mb_substr( trim( (string) $pinspot_hotspot['markerValue'] ), 0, 8 ) : '';
-				$pinspot_marker_img   = isset( $pinspot_hotspot['markerImageUrl'] ) ? (string) $pinspot_hotspot['markerImageUrl'] : '';
+					// Marker appearance.
+					$pinspot_marker_style = isset( $pinspot_hotspot['markerStyle'] ) ? (string) $pinspot_hotspot['markerStyle'] : 'number';
+					$pinspot_marker_size  = isset( $pinspot_hotspot['markerSize'] ) ? (string) $pinspot_hotspot['markerSize'] : 'medium';
+					$pinspot_marker_color = isset( $pinspot_hotspot['markerColor'] ) ? sanitize_hex_color( $pinspot_hotspot['markerColor'] ) : '';
+					$pinspot_animation    = isset( $pinspot_hotspot['animation'] ) ? (string) $pinspot_hotspot['animation'] : '';
+					$pinspot_marker_emoji = isset( $pinspot_hotspot['markerValue'] ) ? mb_substr( trim( (string) $pinspot_hotspot['markerValue'] ), 0, 8 ) : '';
+					$pinspot_marker_img   = isset( $pinspot_hotspot['markerImageUrl'] ) ? (string) $pinspot_hotspot['markerImageUrl'] : '';
 
-				if ( ! in_array( $pinspot_marker_style, array( 'number', 'dot', 'plus', 'info', 'question', 'emoji', 'image' ), true ) ) {
-					$pinspot_marker_style = 'number';
-				}
-				// Fall back to a number when a custom style is missing its content.
-				if ( 'emoji' === $pinspot_marker_style && '' === $pinspot_marker_emoji ) {
-					$pinspot_marker_style = 'number';
-				}
-				if ( 'image' === $pinspot_marker_style && '' === $pinspot_marker_img ) {
-					$pinspot_marker_style = 'number';
-				}
-				if ( ! in_array( $pinspot_marker_size, array( 'small', 'medium', 'large' ), true ) ) {
-					$pinspot_marker_size = 'medium';
-				}
-				if ( ! in_array( $pinspot_animation, array( 'pulse', 'bounce' ), true ) ) {
-					$pinspot_animation = '';
-				}
+					if ( ! in_array( $pinspot_marker_style, array( 'number', 'dot', 'plus', 'info', 'question', 'emoji', 'image' ), true ) ) {
+						$pinspot_marker_style = 'number';
+					}
+					// Fall back to a number when a custom style is missing its content.
+					if ( 'emoji' === $pinspot_marker_style && '' === $pinspot_marker_emoji ) {
+						$pinspot_marker_style = 'number';
+					}
+					if ( 'image' === $pinspot_marker_style && '' === $pinspot_marker_img ) {
+						$pinspot_marker_style = 'number';
+					}
+					if ( ! in_array( $pinspot_marker_size, array( 'small', 'medium', 'large' ), true ) ) {
+						$pinspot_marker_size = 'medium';
+					}
+					if ( ! in_array( $pinspot_animation, array( 'pulse', 'bounce' ), true ) ) {
+						$pinspot_animation = '';
+					}
 
-				// Behavior: effective values (hotspot override, else block default).
-				$pinspot_trigger   = isset( $pinspot_hotspot['trigger'] ) && in_array( $pinspot_hotspot['trigger'], array( 'click', 'hover' ), true )
+					// Behavior: effective values (hotspot override, else block default).
+					$pinspot_trigger   = isset( $pinspot_hotspot['trigger'] ) && in_array( $pinspot_hotspot['trigger'], array( 'click', 'hover' ), true )
 					? $pinspot_hotspot['trigger']
 					: $pinspot_global_trigger;
-				$pinspot_theme     = isset( $pinspot_hotspot['theme'] ) && in_array( $pinspot_hotspot['theme'], array( 'light', 'dark' ), true )
+					$pinspot_theme     = isset( $pinspot_hotspot['theme'] ) && in_array( $pinspot_hotspot['theme'], array( 'light', 'dark' ), true )
 					? $pinspot_hotspot['theme']
 					: $pinspot_global_theme;
-				$pinspot_placement = isset( $pinspot_hotspot['placement'] ) && in_array( $pinspot_hotspot['placement'], array( 'top', 'bottom', 'left', 'right' ), true )
+					$pinspot_placement = isset( $pinspot_hotspot['placement'] ) && in_array( $pinspot_hotspot['placement'], array( 'top', 'bottom', 'left', 'right' ), true )
 					? $pinspot_hotspot['placement']
 					: 'auto';
-				$pinspot_lightbox  = ! empty( $pinspot_hotspot['lightbox'] );
+					$pinspot_lightbox  = ! empty( $pinspot_hotspot['lightbox'] );
 
-				$pinspot_glyphs = array(
-					'dot'      => '',
-					'plus'     => '+',
-					'info'     => 'i',
-					'question' => '?',
-				);
-				$pinspot_glyph  = isset( $pinspot_glyphs[ $pinspot_marker_style ] ) ? $pinspot_glyphs[ $pinspot_marker_style ] : (string) $pinspot_num;
-				if ( 'emoji' === $pinspot_marker_style ) {
-					$pinspot_glyph = $pinspot_marker_emoji;
-				}
+					$pinspot_glyphs = array(
+						'dot'      => '',
+						'plus'     => '+',
+						'info'     => 'i',
+						'question' => '?',
+					);
+					$pinspot_glyph  = isset( $pinspot_glyphs[ $pinspot_marker_style ] ) ? $pinspot_glyphs[ $pinspot_marker_style ] : (string) $pinspot_num;
+					if ( 'emoji' === $pinspot_marker_style ) {
+						$pinspot_glyph = $pinspot_marker_emoji;
+					}
 
-				// Tooltip media.
-				$pinspot_media_type = isset( $pinspot_hotspot['mediaType'] ) ? (string) $pinspot_hotspot['mediaType'] : '';
-				$pinspot_media_url  = isset( $pinspot_hotspot['mediaUrl'] ) ? (string) $pinspot_hotspot['mediaUrl'] : '';
-				$pinspot_embed      = array(
-					'embed' => '',
-					'thumb' => '',
-				);
-				if ( 'youtube' === $pinspot_media_type || 'vimeo' === $pinspot_media_type ) {
-					$pinspot_embed = $pinspot_embed_data( $pinspot_media_type, $pinspot_media_url );
-				}
+					// Tooltip media.
+					$pinspot_media_type = isset( $pinspot_hotspot['mediaType'] ) ? (string) $pinspot_hotspot['mediaType'] : '';
+					$pinspot_media_url  = isset( $pinspot_hotspot['mediaUrl'] ) ? (string) $pinspot_hotspot['mediaUrl'] : '';
+					$pinspot_embed      = array(
+						'embed' => '',
+						'thumb' => '',
+					);
+					if ( 'youtube' === $pinspot_media_type || 'vimeo' === $pinspot_media_type ) {
+						$pinspot_embed = $pinspot_embed_data( $pinspot_media_type, $pinspot_media_url );
+					}
 
-				// Call to action.
-				$pinspot_link_url  = isset( $pinspot_hotspot['linkUrl'] ) ? (string) $pinspot_hotspot['linkUrl'] : '';
-				$pinspot_link_text = isset( $pinspot_hotspot['linkText'] ) ? (string) $pinspot_hotspot['linkText'] : '';
-				$pinspot_link_new  = ! empty( $pinspot_hotspot['linkNewTab'] );
+					// Call to action.
+					$pinspot_link_url  = isset( $pinspot_hotspot['linkUrl'] ) ? (string) $pinspot_hotspot['linkUrl'] : '';
+					$pinspot_link_text = isset( $pinspot_hotspot['linkText'] ) ? (string) $pinspot_hotspot['linkText'] : '';
+					$pinspot_link_new  = ! empty( $pinspot_hotspot['linkNewTab'] );
 
-				/* translators: %d: hotspot number. */
-				$pinspot_label   = '' !== $pinspot_title ? $pinspot_title : sprintf( __( 'Hotspot %d', 'pinspot' ), $pinspot_num );
-				$pinspot_tip_dom = wp_unique_id( 'pinspot-tip-' );
+					/* translators: %d: hotspot number. */
+					$pinspot_label   = '' !== $pinspot_title ? $pinspot_title : sprintf( __( 'Hotspot %d', 'pinspot' ), $pinspot_num );
+					$pinspot_tip_dom = wp_unique_id( 'pinspot-tip-' );
 
-				$pinspot_group = isset( $pinspot_hotspot['group'] ) ? trim( (string) $pinspot_hotspot['group'] ) : '';
+					$pinspot_group = isset( $pinspot_hotspot['group'] ) ? trim( (string) $pinspot_hotspot['group'] ) : '';
 
-				$pinspot_hotspot_context = array(
-					'id'        => $pinspot_id,
-					'trigger'   => $pinspot_trigger,
-					'placement' => $pinspot_placement,
-					'videoOpen' => false,
-					'embedUrl'  => $pinspot_embed['embed'],
-					'mediaFull' => ( $pinspot_lightbox && 'image' === $pinspot_media_type ) ? $pinspot_media_url : '',
-				);
-				if ( $pinspot_has_filters ) {
-					$pinspot_hotspot_context['group'] = $pinspot_group;
-				}
+					$pinspot_hotspot_context = array(
+						'id'        => $pinspot_id,
+						'trigger'   => $pinspot_trigger,
+						'placement' => $pinspot_placement,
+						'videoOpen' => false,
+						'embedUrl'  => $pinspot_embed['embed'],
+						'mediaFull' => ( $pinspot_lightbox && 'image' === $pinspot_media_type ) ? $pinspot_media_url : '',
+					);
+					if ( $pinspot_has_filters ) {
+						$pinspot_hotspot_context['group'] = $pinspot_group;
+					}
 
-				$pinspot_marker_classes = sprintf(
-					'pinspot__marker pinspot__marker--%s pinspot__marker--%s%s',
-					$pinspot_marker_style,
-					$pinspot_marker_size,
-					$pinspot_animation ? ' pinspot__marker--anim-' . $pinspot_animation : ''
-				);
+					$pinspot_marker_classes = sprintf(
+						'pinspot__marker pinspot__marker--%s pinspot__marker--%s%s',
+						$pinspot_marker_style,
+						$pinspot_marker_size,
+						$pinspot_animation ? ' pinspot__marker--anim-' . $pinspot_animation : ''
+					);
 
-				/**
-				 * Extension seam: add-ons (premium marker FX) can append classes
-				 * to the marker button. Return a space-separated class string.
-				 *
-				 * @param string $classes    Current marker classes.
-				 * @param array  $hotspot    The hotspot data.
-				 * @param array  $attributes The block attributes.
-				 */
-				$pinspot_marker_classes = (string) apply_filters( 'pinspot_marker_classes', $pinspot_marker_classes, $pinspot_hotspot, $attributes );
+					/**
+					 * Extension seam: add-ons (premium marker FX) can append classes
+					 * to the marker button. Return a space-separated class string.
+					 *
+					 * @param string $classes    Current marker classes.
+					 * @param array  $hotspot    The hotspot data.
+					 * @param array  $attributes The block attributes.
+					 */
+					$pinspot_marker_classes = (string) apply_filters( 'pinspot_marker_classes', $pinspot_marker_classes, $pinspot_hotspot, $attributes );
 
-				/**
-				 * Extension seam: add-ons can append classes to the hotspot wrapper.
-				 *
-				 * @param string $classes    Current wrapper classes.
-				 * @param array  $hotspot    The hotspot data.
-				 * @param array  $attributes The block attributes.
-				 */
-				$pinspot_hotspot_classes = (string) apply_filters( 'pinspot_hotspot_classes', 'pinspot__hotspot', $pinspot_hotspot, $attributes );
+					/**
+					 * Extension seam: add-ons can append classes to the hotspot wrapper.
+					 *
+					 * @param string $classes    Current wrapper classes.
+					 * @param array  $hotspot    The hotspot data.
+					 * @param array  $attributes The block attributes.
+					 */
+					$pinspot_hotspot_classes = (string) apply_filters( 'pinspot_hotspot_classes', 'pinspot__hotspot', $pinspot_hotspot, $attributes );
 
-				// A tooltip renders only when it would have content — an empty one
+					// A tooltip renders only when it would have content — an empty one
 					// (no title/description/media/CTA and no add-on content) would
 					// otherwise open as a small empty box.
 					$pinspot_show_tip = (bool) apply_filters( 'pinspot_hotspot_has_content', ( '' !== $pinspot_title || '' !== $pinspot_desc || ( 'image' === $pinspot_media_type && '' !== $pinspot_media_url ) || ( 'video' === $pinspot_media_type && '' !== $pinspot_media_url ) || '' !== $pinspot_embed['embed'] || ( '' !== $pinspot_link_url && '' !== $pinspot_link_text ) ), $pinspot_hotspot, $attributes );
 
 					$pinspot_tooltip_classes = 'pinspot__tooltip pinspot__tooltip--' . $pinspot_theme;
-				if ( 'auto' !== $pinspot_placement ) {
-					$pinspot_tooltip_classes .= ' pinspot__tooltip--' . $pinspot_placement;
-				}
-				?>
+					if ( 'auto' !== $pinspot_placement ) {
+						$pinspot_tooltip_classes .= ' pinspot__tooltip--' . $pinspot_placement;
+					}
+					?>
 				<div
 					class="<?php echo esc_attr( $pinspot_geo ? $pinspot_hotspot_classes . ' pinspot__hotspot--shape pinspot__hotspot--shape-' . $pinspot_geo['shape'] : $pinspot_hotspot_classes ); ?>"
 					data-pinspot-id="<?php echo esc_attr( $pinspot_id ); ?>"
@@ -599,17 +599,17 @@ do_action( 'pinspot_render_before', $attributes );
 						class="<?php echo esc_attr( $pinspot_geo ? (string) apply_filters( 'pinspot_shape_classes', 'pinspot__shape pinspot__shape--' . $pinspot_geo['shape'], $pinspot_hotspot, $attributes ) : $pinspot_marker_classes ); ?>"
 						<?php if ( $pinspot_geo || $pinspot_marker_color ) : ?>
 						style="
-						<?php
-						if ( $pinspot_geo ) {
-							echo esc_attr(
-								( '' !== $pinspot_geo['clip'] ? 'clip-path:' . $pinspot_geo['clip'] . ';' : '' )
-								. ( $pinspot_marker_color ? '--pinspot-shape-color:' . $pinspot_marker_color . ';' : '' )
-								. '--pinspot-shape-opacity:' . ( ( isset( $pinspot_hotspot['shapeOpacity'] ) ? max( 0, min( 100, (int) $pinspot_hotspot['shapeOpacity'] ) ) : 30 ) / 100 ) . ';'
-							);
-						} else {
-							echo esc_attr( '--pinspot-marker-color:' . $pinspot_marker_color . ';' );
-						}
-						?>
+							<?php
+							if ( $pinspot_geo ) {
+								echo esc_attr(
+									( '' !== $pinspot_geo['clip'] ? 'clip-path:' . $pinspot_geo['clip'] . ';' : '' )
+									. ( $pinspot_marker_color ? '--pinspot-shape-color:' . $pinspot_marker_color . ';' : '' )
+									. '--pinspot-shape-opacity:' . ( ( isset( $pinspot_hotspot['shapeOpacity'] ) ? max( 0, min( 100, (int) $pinspot_hotspot['shapeOpacity'] ) ) : 30 ) / 100 ) . ';'
+								);
+							} else {
+								echo esc_attr( '--pinspot-marker-color:' . $pinspot_marker_color . ';' );
+							}
+							?>
 						"
 						<?php endif; ?>
 						<?php if ( $pinspot_show_tip ) : ?>
@@ -622,7 +622,7 @@ do_action( 'pinspot_render_before', $attributes );
 						aria-label="<?php echo esc_attr( $pinspot_label ); ?>"
 					>
 						<?php if ( $pinspot_geo ) : ?>
-						<?php /* A draw-area shape has no inner glyph; it is the clickable region itself. */ ?>
+							<?php /* A draw-area shape has no inner glyph; it is the clickable region itself. */ ?>
 						<?php elseif ( 'image' === $pinspot_marker_style ) : ?>
 						<img class="pinspot__marker-img" src="<?php echo esc_url( $pinspot_marker_img ); ?>" alt="" />
 						<?php else : ?>
@@ -753,7 +753,7 @@ do_action( 'pinspot_render_before', $attributes );
 				<span class="pinspot__tour-chevron" aria-hidden="true"></span>
 			</button>
 			<?php if ( $pinspot_tour_show_count ) : ?>
-			<?php // The total is reactive: a per-layer tour counts only the active layer's hotspots. ?>
+				<?php // The total is reactive: a per-layer tour counts only the active layer's hotspots. ?>
 			<span class="pinspot__tour-count" aria-hidden="true"><span data-wp-text="state.tourCurrent">0</span> / <span data-wp-text="state.tourTotal"><?php echo absint( $pinspot_tour_count ); ?></span></span>
 			<?php endif; ?>
 			<button type="button" class="pinspot__tour-btn pinspot__tour-next" data-wp-on--click="actions.tourNext" aria-label="<?php esc_attr_e( 'Next hotspot', 'pinspot' ); ?>">
@@ -790,13 +790,13 @@ do_action( 'pinspot_render_before', $attributes );
 				?>
 			</p>
 			<?php foreach ( $pinspot_layers as $pinspot_layer_index => $pinspot_layer ) : ?>
-			<?php
-			$pinspot_hotspots = $pinspot_layer['hotspots'];
-			if ( empty( $pinspot_hotspots ) ) {
-				continue;
-			}
-			?>
-			<?php if ( $pinspot_is_multi ) : ?>
+				<?php
+				$pinspot_hotspots = $pinspot_layer['hotspots'];
+				if ( empty( $pinspot_hotspots ) ) {
+					continue;
+				}
+				?>
+				<?php if ( $pinspot_is_multi ) : ?>
 				<p class="pinspot__list-layer"><?php echo esc_html( $pinspot_layer['name'] ); ?></p>
 			<?php endif; ?>
 			<ol class="pinspot__list">
@@ -811,6 +811,11 @@ do_action( 'pinspot_render_before', $attributes );
 					$pinspot_item_text  = isset( $pinspot_hotspot['linkText'] ) ? (string) $pinspot_hotspot['linkText'] : '';
 					$pinspot_item_color = isset( $pinspot_hotspot['markerColor'] ) ? sanitize_hex_color( $pinspot_hotspot['markerColor'] ) : '';
 					$pinspot_item_group = ( $pinspot_has_filters && isset( $pinspot_hotspot['group'] ) ) ? trim( (string) $pinspot_hotspot['group'] ) : '';
+					// Built here, not inline, so the <strong> holds no stray whitespace
+					// when a hotspot has no group.
+					$pinspot_item_group_html = '' === $pinspot_item_group
+						? ''
+						: ' <span class="pinspot__list-group">' . esc_html( $pinspot_item_group ) . '</span>';
 					if ( '' === $pinspot_item_title ) {
 						/* translators: %d: hotspot number. */
 						$pinspot_item_title = sprintf( __( 'Hotspot %d', 'pinspot' ), $pinspot_index + 1 );
@@ -825,7 +830,7 @@ do_action( 'pinspot_render_before', $attributes );
 							<?php endif; ?>
 						><?php echo absint( $pinspot_index + 1 ); ?></span>
 						<div class="pinspot__list-body">
-							<strong class="pinspot__list-title"><?php echo esc_html( $pinspot_item_title ); ?><?php if ( '' !== $pinspot_item_group ) : ?> <span class="pinspot__list-group"><?php echo esc_html( $pinspot_item_group ); ?></span><?php endif; ?></strong>
+							<strong class="pinspot__list-title"><?php echo esc_html( $pinspot_item_title ) . wp_kses( $pinspot_item_group_html, array( 'span' => array( 'class' => true ) ) ); ?></strong>
 							<?php if ( '' !== $pinspot_item_desc ) : ?>
 								<span class="pinspot__list-desc"><?php echo wp_kses( nl2br( $pinspot_item_desc ), $pinspot_desc_tags ); ?></span>
 							<?php endif; ?>

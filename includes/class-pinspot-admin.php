@@ -49,7 +49,7 @@ final class Pinspot_Admin {
 	 */
 	public function silence_foreign_notices() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || $this->hook === '' || $screen->id !== $this->hook ) {
+		if ( ! $screen || '' === $this->hook || $screen->id !== $this->hook ) {
 			return;
 		}
 		remove_all_actions( 'admin_notices' );

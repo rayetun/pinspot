@@ -20,6 +20,7 @@
  * @package Pinspot
  */
 
+// Playground runs this file on its own, outside any WordPress request.
 require_once '/wordpress/wp-load.php';
 
 // Idempotent — Playground may run steps more than once.
@@ -82,9 +83,9 @@ $pinspot_page = static function ( $slug, $title, $content ) {
 	return is_wp_error( $id ) ? 0 : (int) $id;
 };
 
-/* ---------------------------------------------------------------------------
- * Secondary demo pages — one feature each.
- * ------------------------------------------------------------------------ */
+// ---------------------------------------------------------------------------
+// Secondary demo pages — one feature each.
+// ---------------------------------------------------------------------------
 
 $pinspot_pages = array();
 
@@ -124,10 +125,10 @@ if ( '' !== $pinspot_team ) {
 	);
 }
 
-/* ---------------------------------------------------------------------------
- * The front page — several configurations of the same block, so a visitor can
- * see the range without hunting for it.
- * ------------------------------------------------------------------------ */
+// ---------------------------------------------------------------------------
+// The front page — several configurations of the same block, so a visitor can
+// see the range without hunting for it.
+// ---------------------------------------------------------------------------
 
 $pinspot_home = '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">'
 	. esc_html__( 'Interactive image hotspots', 'pinspot' )
