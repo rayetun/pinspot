@@ -85,7 +85,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Check what a user actually installs, not the repository. Scanning the
+      # raw checkout fails "Hidden files are not permitted" on .editorconfig,
+      # .nvmrc and friends, none of which are in the package: plugin-zip
+      # honours .distignore, same as the deploy. --no-build is safe because the
+      # `build` job this one needs has already proved build/ is up to date.
+      - name: Package the plugin
+        run: |
+          npx wp-scripts plugin-zip --no-build
+          mkdir -p dist
+          unzip -q pinspot.zip -d dist
+          echo "Packaged files:"
+          find dist/pinspot -type f | sort
+
       - name: Run Plugin Check
         uses: WordPress/plugin-check-action@v1
         with:
-          exclude-directories: 'src,node_modules,vendor'
+          build-dir: './dist/pinspot'
+          # src/ ships for the human-readable-code guideline; its files are the
+          # uncompiled twins of build/, so checking both only doubles reports.
+          exclude-directories: 'src'
