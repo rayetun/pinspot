@@ -1,0 +1,9 @@
+build/
+node_modules/
+vendor/
+
+# Listing-asset tooling: Node CLI scripts that run outside WordPress, with
+# their own conventions (console output, no i18n). Not part of the plugin.
+design/
+screenshots/
+tools/

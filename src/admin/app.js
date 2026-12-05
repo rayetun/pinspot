@@ -504,7 +504,9 @@ function PatternGallery() {
 					window.location.href = res.editUrl;
 				} else {
 					setBusy( '' );
-					setError( __( 'Could not start a draft page.', 'pinspot' ) );
+					setError(
+						__( 'Could not start a draft page.', 'pinspot' )
+					);
 				}
 			} )
 			.catch( ( e ) => {

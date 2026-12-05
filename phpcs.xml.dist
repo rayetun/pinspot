@@ -10,6 +10,15 @@
 	<exclude-pattern>/build/*</exclude-pattern>
 	<exclude-pattern>/assets/*</exclude-pattern>
 
+	<!--
+	Listing-asset tooling. These run on a developer's own machine, outside
+	WordPress, so the plugin's runtime standards (ABSPATH guards, escaped
+	output, no direct file writes) do not apply. None of it is shipped.
+	-->
+	<exclude-pattern>/tools/*</exclude-pattern>
+	<exclude-pattern>/design/*</exclude-pattern>
+	<exclude-pattern>/screenshots/*</exclude-pattern>
+
 	<arg value="sp"/>
 	<arg name="basepath" value="."/>
 	<arg name="colors"/>

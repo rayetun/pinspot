@@ -1,3 +1,12 @@
+/*
+ * stylelint's no-descending-specificity is off in this file. It fires where a
+ * low-specificity rule (a bare `.dashicons`, `button`, `td`) is written after a
+ * more specific one that scopes it. That ordering is deliberate here: the
+ * specific rule is meant to win, and satisfying the rule would mean scattering
+ * related declarations to the top of the file for no behavioural gain.
+ */
+/* stylelint-disable no-descending-specificity */
+
 /**
  * Pinspot — shared styles (frontend + editor canvas).
  */
@@ -83,7 +92,8 @@
 		// clip-path also clips an outline, so use a drop-shadow glow that
 		// follows the shape for a visible keyboard-focus indicator.
 		&:focus-visible {
-			filter: brightness(1.15)
+			filter:
+				brightness(1.15)
 				drop-shadow(0 0 3px var(--pinspot-shape-color, #3a5df0));
 			outline: none;
 		}
@@ -552,7 +562,9 @@
 		line-height: 1.2;
 		opacity: 0.65;
 		padding: 5px 13px;
-		transition: background 0.15s ease, opacity 0.15s ease,
+		transition:
+			background 0.15s ease,
+			opacity 0.15s ease,
 			border-color 0.15s ease;
 
 		&:hover {
@@ -758,7 +770,7 @@
 		opacity: 0.75;
 
 		// Space above each group after the first.
-		& + .pinspot__list {
+		+ .pinspot__list {
 			margin-bottom: 16px;
 		}
 	}
