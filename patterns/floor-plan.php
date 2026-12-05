@@ -22,8 +22,6 @@ $pinspot_first  = esc_url( PINSPOT_URL . 'patterns/images/floor-first.svg' );
 $pinspot_ground_alt = esc_attr__( 'Ground floor plan demo image', 'pinspot' );
 $pinspot_first_alt  = esc_attr__( 'First floor plan demo image', 'pinspot' );
 
-$pinspot_desc = esc_attr__( 'What visitors will find here.', 'pinspot' );
-
 $pinspot_layers = array(
 	array(
 		'id'          => 'pinspot-floor-ground',
@@ -38,7 +36,7 @@ $pinspot_layers = array(
 				'x'           => 26,
 				'y'           => 33,
 				'title'       => esc_attr__( 'Living room', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Double aspect, oak floor, wood burner.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Living', 'pinspot' ),
 			),
@@ -47,7 +45,7 @@ $pinspot_layers = array(
 				'x'           => 58,
 				'y'           => 22,
 				'title'       => esc_attr__( 'Kitchen', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Fitted units, island, door to the terrace.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Service', 'pinspot' ),
 			),
@@ -56,7 +54,7 @@ $pinspot_layers = array(
 				'x'           => 80,
 				'y'           => 47,
 				'title'       => esc_attr__( 'Utility', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Boiler, laundry and the stair to the cellar.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Service', 'pinspot' ),
 			),
@@ -65,7 +63,7 @@ $pinspot_layers = array(
 				'x'           => 45,
 				'y'           => 75,
 				'title'       => esc_attr__( 'Terrace', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'South facing, paved, seats six.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Outdoor', 'pinspot' ),
 			),
@@ -84,7 +82,7 @@ $pinspot_layers = array(
 				'x'           => 20,
 				'y'           => 26,
 				'title'       => esc_attr__( 'Main bedroom', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'En-suite shower room and fitted wardrobes.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Living', 'pinspot' ),
 			),
@@ -93,7 +91,7 @@ $pinspot_layers = array(
 				'x'           => 53,
 				'y'           => 26,
 				'title'       => esc_attr__( 'Second bedroom', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Overlooks the garden; currently a nursery.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Living', 'pinspot' ),
 			),
@@ -102,7 +100,7 @@ $pinspot_layers = array(
 				'x'           => 81,
 				'y'           => 24,
 				'title'       => esc_attr__( 'Bathroom', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Bath, separate shower, heated rail.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Service', 'pinspot' ),
 			),
@@ -111,7 +109,7 @@ $pinspot_layers = array(
 				'x'           => 19,
 				'y'           => 71,
 				'title'       => esc_attr__( 'Study', 'pinspot' ),
-				'description' => $pinspot_desc,
+				'description' => esc_attr__( 'Built-in desk and shelving; room for two.', 'pinspot' ),
 				'markerStyle' => 'number',
 				'group'       => esc_attr__( 'Living', 'pinspot' ),
 			),
